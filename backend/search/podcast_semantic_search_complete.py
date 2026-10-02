@@ -15,6 +15,7 @@ import logging
 import os
 import re
 import sqlite3
+import threading
 import time
 import traceback
 from pathlib import Path
@@ -55,6 +56,28 @@ def rerank_to_match_score(score: float) -> float:
     return float(1 / (1 + np.exp(-(logit + MATCH_SCORE_SHIFT) / MATCH_SCORE_TEMPERATURE)))
 BM25_PARAMS_PATH = PROJECT_ROOT / "data" / "bm25_params.json"
 
+# Search modes trade quality for latency. Reranking is the slow step, so
+# "fast" reranks half as many candidates. On the 120-query eval set:
+#   deep (rerank 30): Hit@1 73.3%, MRR 0.771, ~1.3s
+#   fast (rerank 15): Hit@1 71.7%, MRR 0.750, ~0.85s
+#   no rerank:        Hit@1 51.7%, MRR 0.626, ~0.2s (too lossy to offer)
+SEARCH_MODES = {
+    "fast": {"retrieval_top_k": 15},
+    "deep": {"retrieval_top_k": 30},
+}
+DEFAULT_SEARCH_MODE = "fast"
+
+# Keep the embedding model resident in Ollama. The default unloads it after
+# 5 idle minutes, and reloading it on the VM's CPU adds seconds to the next
+# search.
+OLLAMA_KEEP_ALIVE = -1
+
+# Pinecone client, index handle and BM25 encoder are expensive to set up
+# (several network round trips plus a 160KB JSON load), so every
+# PodcastTwoTierSearch in a process shares one copy.
+_shared: Dict[str, object] = {}
+_shared_lock = threading.Lock()
+
 
 class PodcastTwoTierSearch:
     def __init__(self, db_path=None, embedding_model="nomic-embed-text:latest"):
@@ -67,13 +90,20 @@ class PodcastTwoTierSearch:
         self.embedding_endpoint = f"{self.base_url}/api/embeddings"
 
         self.alpha = 0.7  # dense vs sparse blend (1.0 = pure semantic)
-        self.retrieval_top_k = 30  # candidates from hybrid search
         self.rerank_top_n = 10  # results after reranking
 
         self.setup_database()
-        self._test_ollama_connection()
-        self._init_pinecone()
-        self._load_bm25()
+        with _shared_lock:
+            if not _shared:
+                self._test_ollama_connection()
+                self._init_pinecone()
+                self._load_bm25()
+                _shared.update(embedding_model=self.embedding_model, pc=self.pc,
+                               pinecone_index=self.pinecone_index, bm25=self.bm25)
+        self.embedding_model = _shared["embedding_model"]
+        self.pc = _shared["pc"]
+        self.pinecone_index = _shared["pinecone_index"]
+        self.bm25 = _shared["bm25"]
 
     # ========== PINECONE SETUP ==========
 
@@ -207,7 +237,8 @@ class PodcastTwoTierSearch:
         try:
             response = requests.post(
                 self.embedding_endpoint,
-                json={"model": self.embedding_model, "prompt": text}
+                json={"model": self.embedding_model, "prompt": text,
+                      "keep_alive": OLLAMA_KEEP_ALIVE},
             )
             if response.status_code == 200:
                 embedding = response.json()['embedding']
@@ -360,8 +391,15 @@ class PodcastTwoTierSearch:
 
     # ========== HYBRID SEARCH ==========
 
-    def search_two_tier(self, query: str, top_k: int = 5) -> List[Dict]:
-        """Two-stage hybrid search: retrieve with dense+sparse, rerank, aggregate."""
+    def search_two_tier(self, query: str, top_k: int = 5,
+                        mode: str = DEFAULT_SEARCH_MODE) -> List[Dict]:
+        """Two-stage hybrid search: retrieve with dense+sparse, rerank, aggregate.
+
+        `mode` is a key of SEARCH_MODES: "fast" reranks a smaller candidate
+        pool, "deep" reranks the full pool for the best ranking.
+        """
+        settings = SEARCH_MODES[mode]
+
         # Stage 0: Generate query vectors
         dense_vec = self.generate_embedding(query)
         if not dense_vec:
@@ -379,32 +417,31 @@ class PodcastTwoTierSearch:
         results = self.pinecone_index.query(
             vector=scaled_dense,
             sparse_vector=scaled_sparse,
-            top_k=self.retrieval_top_k,
+            top_k=settings["retrieval_top_k"],
             include_metadata=True,
         )
 
         if not results.matches:
             return []
 
-        # Collect chunk texts for reranking
+        # Collect chunk texts for reranking, in one SQLite round trip
+        keys = [(int(m.metadata["podcast_id"]), int(m.metadata.get("chunk_index", 0)))
+                for m in results.matches]
+        placeholders = ",".join("(?, ?)" for _ in keys)
+        rows = self.conn.execute(
+            f"SELECT podcast_id, chunk_index, content FROM chunks "
+            f"WHERE (podcast_id, chunk_index) IN (VALUES {placeholders})",
+            [v for key in keys for v in key],
+        ).fetchall()
+        texts = {(pid, idx): content for pid, idx, content in rows}
+
         chunk_texts = []
         chunk_meta = []
-        for match in results.matches:
-            pid = int(match.metadata["podcast_id"])
-            chunk_idx = int(match.metadata.get("chunk_index", 0))
-
-            cursor = self.conn.cursor()
-            cursor.execute(
-                "SELECT content FROM chunks WHERE podcast_id = ? AND chunk_index = ?",
-                (pid, chunk_idx)
-            )
-            row = cursor.fetchone()
-            text = row[0] if row else ""
-
+        for match, key in zip(results.matches, keys):
             title = match.metadata.get("title", "")
-            chunk_texts.append(f"{title} | {text}")
+            chunk_texts.append(f"{title} | {texts.get(key, '')}")
             chunk_meta.append({
-                "podcast_id": pid,
+                "podcast_id": key[0],
                 "title": title,
                 "filename": match.metadata.get("filename", ""),
                 "hybrid_score": match.score,
@@ -416,7 +453,7 @@ class PodcastTwoTierSearch:
                 model="pinecone-rerank-v0",
                 query=query,
                 documents=chunk_texts,
-                top_n=self.rerank_top_n,
+                top_n=min(self.rerank_top_n, len(chunk_texts)),
                 return_documents=False,
                 parameters={"truncate": "END"},
             )
@@ -442,7 +479,8 @@ class PodcastTwoTierSearch:
         podcast_results = []
         for pid, item in best_per_podcast.items():
             cursor = self.conn.cursor()
-            cursor.execute("SELECT content FROM podcasts WHERE id = ?", (pid,))
+            # Only the preview is needed, not the whole transcript
+            cursor.execute("SELECT substr(content, 1, 201) FROM podcasts WHERE id = ?", (pid,))
             row = cursor.fetchone()
             content_preview = ""
             if row:

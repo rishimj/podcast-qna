@@ -4,8 +4,22 @@
     {
       "name": "frontend-build",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8080", "--directory", "frontend/build"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8080",
+        "--directory",
+        "frontend/build"
+      ],
       "port": 8080
+    },
+    {
+      "name": "api",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "run_server.py"
+      ],
+      "port": 3000
     }
   ]
 }

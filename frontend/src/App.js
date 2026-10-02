@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Search, Send, Loader2, ArrowLeft, ArrowUpRight, Clock, Layers, Library,
   Headphones, Mail, X, Sparkles, CheckCircle2, AlertCircle,
-  BookMarked, ChevronDown, FileText, MessagesSquare, ExternalLink,
+  BookMarked, ChevronDown, FileText, MessagesSquare, ExternalLink, Zap, Brain,
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -13,6 +13,21 @@ const API_BASE = `${(process.env.REACT_APP_API_BASE || 'http://localhost:3000').
 // asked for once, kept in localStorage, and sent with every request.
 const ACCESS_CODE_KEY = 'podcastQaAccessCode';
 const api = axios.create();
+
+// "fast" reranks fewer candidates; "deep" ("Think hard") reranks the full pool
+// for slightly better ranking at ~1.5x the latency. The choice is remembered.
+const SEARCH_MODE_KEY = 'podcastQaSearchMode';
+const SEARCH_MODES = [
+  { value: 'fast', label: 'Fast', icon: Zap, hint: 'Quickest results' },
+  { value: 'deep', label: 'Think hard', icon: Brain, hint: 'Slower, more thorough ranking' },
+];
+const readSearchMode = () => {
+  try {
+    return localStorage.getItem(SEARCH_MODE_KEY) === 'deep' ? 'deep' : 'fast';
+  } catch {
+    return 'fast';
+  }
+};
 api.interceptors.request.use((config) => {
   const code = localStorage.getItem(ACCESS_CODE_KEY);
   if (code) config.headers['X-Access-Code'] = code;
@@ -386,6 +401,7 @@ function App() {
   const [view, setView] = useState('search'); // 'search' or 'chat'
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
+  const [searchMode, setSearchMode] = useState(readSearchMode);
   const [selectedPodcast, setSelectedPodcast] = useState(null);
   const [messages, setMessages] = useState([]);
   const [inputMessage, setInputMessage] = useState('');
@@ -435,6 +451,15 @@ function App() {
     }
   };
 
+  const chooseSearchMode = (mode) => {
+    setSearchMode(mode);
+    try {
+      localStorage.setItem(SEARCH_MODE_KEY, mode);
+    } catch {
+      // Private mode or blocked storage: the choice just won't persist.
+    }
+  };
+
   const runSearch = async (query) => {
     if (!query.trim()) return;
 
@@ -443,7 +468,8 @@ function App() {
     try {
       const response = await api.post(`${API_BASE}/search`, {
         query,
-        top_k: 5
+        top_k: 5,
+        mode: searchMode
       });
 
       setSearchResults(response.data.results || []);
@@ -681,6 +707,31 @@ function App() {
                 </button>
               </div>
             </form>
+
+            {/* Search mode */}
+            <div className="flex justify-center mt-3">
+              <div role="radiogroup" aria-label="Search mode" className="inline-flex p-0.5 rounded-full glass bg-ink-900/60">
+                {SEARCH_MODES.map(({ value, label, icon: Icon, hint }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={searchMode === value}
+                    title={hint}
+                    onClick={() => chooseSearchMode(value)}
+                    disabled={isLoading}
+                    className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition-colors ${
+                      searchMode === value
+                        ? 'bg-amber-400/15 text-amber-200'
+                        : 'text-ink-400 hover:text-ink-200'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
             {/* Example searches */}
             {!hasResults && (

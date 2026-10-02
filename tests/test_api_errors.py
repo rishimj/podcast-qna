@@ -132,3 +132,29 @@ def test_cors_preflight_allows_the_frontend(client):
     })
     assert response.status_code == 200
     assert response.headers["access-control-allow-origin"] in ("*", "http://localhost:8080")
+
+
+class FakeSearch:
+    def __init__(self):
+        self.calls = []
+
+    def search_two_tier(self, query, top_k=5, mode="fast"):
+        self.calls.append(mode)
+        return []
+
+    def close(self):
+        pass
+
+
+def test_search_defaults_to_fast_mode(client, monkeypatch):
+    fake = FakeSearch()
+    monkeypatch.setattr(controller, "get_search_system", lambda: fake)
+    assert client.post("/api/search", json={"query": "ok"}).json()["mode"] == "fast"
+    assert client.post("/api/search", json={"query": "ok", "mode": "deep"}).json()["mode"] == "deep"
+    assert fake.calls == ["fast", "deep"]
+
+
+def test_unknown_search_mode_is_a_400(client, monkeypatch):
+    monkeypatch.setattr(controller, "get_search_system",
+                        lambda: pytest.fail("search must not run"))
+    assert client.post("/api/search", json={"query": "ok", "mode": "turbo"}).status_code == 400

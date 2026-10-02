@@ -13,6 +13,7 @@ import time
 import uuid
 from datetime import datetime
 from pathlib import Path
+from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Request
@@ -24,7 +25,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 from search.claude_llm import ClaudeLLM
-from search.podcast_semantic_search_complete import PodcastTwoTierSearch
+from search.podcast_semantic_search_complete import DEFAULT_SEARCH_MODE, PodcastTwoTierSearch
 from search.summarization_service import PodcastSummarizationService
 from search.email_service import EmailService
 from search.notion_service import NotionError, NotionService
@@ -135,7 +136,7 @@ def get_podcast_title(podcast_id):
 
 
 def get_search_system():
-    """Create a new search system instance (one per request)."""
+    """A search system for one request: its own SQLite connection, shared Pinecone and BM25 clients."""
     return PodcastTwoTierSearch()
 
 
@@ -171,6 +172,7 @@ SERVICES = [Depends(require_services)]
 class SearchRequest(BaseModel):
     query: str = Field('', max_length=MAX_QUERY_CHARS)
     top_k: int = Field(5, ge=1, le=MAX_TOP_K)
+    mode: Literal['fast', 'deep'] = DEFAULT_SEARCH_MODE
 
 
 class ChatRequest(BaseModel):
@@ -297,7 +299,7 @@ def search_podcasts(body: SearchRequest):
         start_time = time.time()
         search_system = get_search_system()
         try:
-            results = search_system.search_two_tier(query, top_k=top_k)
+            results = search_system.search_two_tier(query, top_k=top_k, mode=body.mode)
         finally:
             search_system.close()
         search_time = time.time() - start_time
@@ -327,6 +329,7 @@ def search_podcasts(body: SearchRequest):
             'query': query,
             'results': formatted_results,
             'count': len(formatted_results),
+            'mode': body.mode,
             'search_time_ms': round(search_time * 1000, 2)
         }
 
