@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "podcast-qna"
+version = "2.0.0.dev0"
+description = "Agent system for questions and research across a podcast library"
+readme = "README.md"
+requires-python = ">=3.12"
+# Direct dependencies, pinned exactly. Pydantic AI ships fast, so upgrades are their own
+# change, gated by the eval smoke run.
+dependencies = [
+    # Agents, tools, durable execution, evals, tracing
+    "pydantic-ai-slim[anthropic,mcp,temporal,logfire,ag-ui]==2.76.0",
+    "pydantic-evals==2.76.0",
+    "fastmcp==4.2.6",
+    "temporalio==1.37.0",
+    "logfire==6.0.1",
+    # Data
+    "sqlalchemy[asyncio]==2.1.9",
+    "asyncpg==0.32.0",
+    "alembic==1.20.1",
+    "psycopg==3.3.9",
+    # API and existing retrieval
+    "fastapi==0.165.0",
+    "uvicorn==0.54.0",
+    "python-dotenv",
+    "requests",
+    "httpx==0.29.0",
+    "numpy",
+    "pinecone==10.3.0",
+    "pinecone-text==0.11.0",
+    "anthropic==2.14.0",
+    # Kept only for the corrective-RAG baseline
+    "langgraph==1.2.24",
+    # Ingestion
+    "beautifulsoup4",
+    "spotipy",
+    "youtube-transcript-api",
+    "yt-dlp",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "rouge-score",
+    "openai",
+]
+
+# Code runs from backend/ on PYTHONPATH; installing the project only installs dependencies.
+[tool.setuptools]
+packages = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["backend", "tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "postgres: needs a reachable Postgres (TEST_DATABASE_URL)",
+]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
