@@ -86,3 +86,18 @@ async def list_for_conversation(sessions: async_sessionmaker[AsyncSession], conv
                                                  "title": artifact.title, "versions": []})
             entry["versions"].append({"version": version.version, "content": version.content})
     return list(out.values())
+
+
+async def latest(sessions: async_sessionmaker[AsyncSession], conversation_id: str, artifact_id: str) -> dict | None:
+    async with sessions() as session:
+        row = (await session.execute(
+            select(Artifact, ArtifactVersion)
+            .join(ArtifactVersion, (ArtifactVersion.artifact_id == Artifact.id)
+                  & (ArtifactVersion.version == Artifact.current_version))
+            .where(Artifact.id == artifact_id, Artifact.conversation_id == conversation_id)
+        )).first()
+    if row is None:
+        return None
+    artifact, version = row
+    return {"artifact_id": artifact.id, "kind": artifact.kind, "title": artifact.title,
+            "version": version.version, "content": version.content}

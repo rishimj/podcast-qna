@@ -37,6 +37,26 @@ GREP_TIMEOUT_MS = 2_000
 SNIPPET_RADIUS = 150
 
 
+CHUNK_MARK = "⟦c{}⟧"
+
+
+def with_chunk_marks(content: str, start: int, end: int, chunk_starts) -> str:
+    """content[start:end] with ⟦c<i>⟧ inserted where each chunk begins.
+
+    Chunks overlap; text between two marks belongs to the earlier chunk (and is also in the
+    tail of the one before), which is what citation checks look at.
+    """
+    marks = [(pos, idx) for idx, pos in chunk_starts if pos is not None and start <= pos < end]
+    if not marks:
+        return content[start:end]
+    pieces, cursor = [], start
+    for pos, idx in sorted(marks):
+        pieces += [content[cursor:pos], CHUNK_MARK.format(idx)]
+        cursor = pos
+    pieces.append(content[cursor:end])
+    return "".join(pieces)
+
+
 class LibraryError(Exception):
     """A problem the model can fix by calling the tool differently."""
 
@@ -125,10 +145,16 @@ class Library:
                        last_chunk=last.chunk_index, text=body)
 
     async def read_transcript(self, episode_id: int, offset: int = 0,
-                              max_chars: int = DEFAULT_PAGE_CHARS) -> TranscriptPage:
+                              max_chars: int = DEFAULT_PAGE_CHARS, mark_chunks: bool = True) -> TranscriptPage:
+        """A page of the transcript. With `mark_chunks`, each chunk's start is marked inline as
+        ⟦c12⟧, so a reader can cite the chunk a quote comes from."""
         max_chars = _clamp(max_chars, 1_000, MAX_PAGE_CHARS)
         async with self._sessions() as session:
             episode = await self._episode(session, episode_id)
+            starts = (await session.execute(
+                select(Chunk.chunk_index, Chunk.char_start).where(Chunk.episode_id == episode_id)
+                .order_by(Chunk.chunk_index)
+            )).all() if mark_chunks else []
         total = len(episode.content)
         if offset < 0 or offset > total:
             raise LibraryError(f"offset must be between 0 and {total}")
@@ -138,7 +164,8 @@ class Library:
             if cut > offset + max_chars // 2:
                 end = cut + 1
         return TranscriptPage(episode_id=episode_id, title=episode.title, offset=offset, total_chars=total,
-                              text=episode.content[offset:end], next_offset=end if end < total else None)
+                              text=with_chunk_marks(episode.content, offset, end, starts),
+                              next_offset=end if end < total else None)
 
     async def grep_transcript(self, pattern: str, episode_id: int | None = None, regex: bool = False,
                               max_matches: int = 20) -> GrepResult:

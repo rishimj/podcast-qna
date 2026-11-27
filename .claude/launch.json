@@ -72,6 +72,14 @@
         "5174"
       ],
       "port": 5174
+    },
+    {
+      "name": "research-worker",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd backend && PYDANTIC_AI_NO_BANNER=1 ../.venv/bin/python -m workflows.worker"
+      ]
     }
   ]
 }

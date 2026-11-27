@@ -194,3 +194,6 @@ docs/
 data/benchmarks/
 
 .venv/
+
+# Agent sandbox workspaces
+data/workspaces/

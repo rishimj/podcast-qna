@@ -114,6 +114,20 @@ button { font: inherit; color: inherit; }
 .approval-body { white-space: pre-wrap; max-height: 180px; overflow-y: auto; background: var(--surface-2); border-radius: 8px; padding: 8px 10px; font: 13px/1.5 var(--mono); }
 .approval-actions { display: flex; gap: 8px; }
 
+/* Research run card */
+.research { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 12px 14px; margin: 8px 0; }
+.research-head { display: flex; align-items: center; gap: 8px; }
+.research-head strong { flex: 1; }
+.research-q { margin: 6px 0 2px; font-weight: 500; }
+.btn-small { padding: 3px 10px; font-size: 13px; }
+.readers { list-style: none; margin: 8px 0; padding: 0; font-size: 13px; }
+.reader { display: flex; gap: 8px; align-items: baseline; padding: 2px 0; }
+.reader-status { flex: none; width: 82px; color: var(--muted); }
+.reader-reading .reader-status { color: var(--accent); }
+.reader-failed .reader-status { color: var(--bad); }
+.reader-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.research-done { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+
 /* Composer */
 .composer { border-top: 1px solid var(--border); padding: 10px max(20px, calc((100% - 760px) / 2)) 16px; position: relative; }
 .context { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }

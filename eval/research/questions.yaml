@@ -1,0 +1,27 @@
+# Research questions for the multi-agent research workflow. Each pattern is a case-sensitive
+# POSIX regex (word-bounded) run over the transcripts to find reference episodes: the ones that
+# mention the topic at least `min_hits` times. build_dataset.py turns this into dataset.json.
+# `expect: sparse` marks questions the library barely covers; a good report says so.
+questions:
+  - {id: china_ai, question: "How do guests talk about China's role in AI and technology?", pattern: '\mChina\M'}
+  - {id: datacenter_power, question: "What do guests say about power and energy for AI data centers?", pattern: '\mdata ?cent(er|re)s?\M'}
+  - {id: nuclear, question: "Compare what guests say about nuclear power.", pattern: '\m[Nn]uclear\M'}
+  - {id: tariffs, question: "What do guests say about tariffs and their economic effects?", pattern: '\m[Tt]ariffs?\M'}
+  - {id: ai_coding_tools, question: "How do guests describe using AI coding tools like Cursor or Claude Code?", pattern: '\m(Cursor|Claude Code|Copilot)\M'}
+  - {id: agi_timelines, question: "What do guests predict about AGI and its timeline?", pattern: '\mAGI\M'}
+  - {id: open_source, question: "What do guests say about open-source models and software?", pattern: '\m[Oo]pen[- ]source\M'}
+  - {id: gpus, question: "How do guests describe GPU supply and compute costs?", pattern: '\mGPUs?\M'}
+  - {id: robotics, question: "What do guests say about robots and humanoids?", pattern: '\m([Rr]obots?|[Hh]umanoids?)\M'}
+  - {id: regulation, question: "What do guests say about regulating AI?", pattern: '\m[Rr]egulat(ion|ors?|e)\M'}
+  - {id: tesla, question: "What do guests say about Tesla?", pattern: '\mTesla\M'}
+  - {id: hiring, question: "How do guests think about hiring engineers as AI changes the job?", pattern: '\m[Hh]iring\M'}
+  - {id: evals, question: "What do guests say about evals for LLM applications?", pattern: '\m[Ee]vals?\M'}
+  - {id: rust_lang, question: "Which guests discuss the Rust language, and what do they say?", pattern: '\mRust\M'}
+  - {id: vibe_coding, question: "What do guests say about vibe coding?", pattern: '\m[Vv]ibe[- ]cod(ing|e)\M'}
+  - {id: rl, question: "What do guests say about reinforcement learning?", pattern: '\m[Rr]einforcement learning\M|\mRL\M'}
+  - {id: pricing, question: "How do guests discuss pricing their products?", pattern: '\m[Pp]ricing\M'}
+  - {id: venture, question: "What do guests say about venture capital and raising money?", pattern: '\m(venture capital|VCs?|fundrais\w*)\M'}
+  - {id: rates, question: "What do guests say about interest rates and the Fed?", pattern: '\m(interest rates?|the Fed)\M'}
+  - {id: agents_prod, question: "What do guests say about running AI agents in production?", pattern: '\m[Aa]gents?\M'}
+  - {id: kubernetes, question: "What do guests say about the Kubernetes scheduler?", pattern: '\mKubernetes\M', expect: sparse}
+  - {id: cobol, question: "What do guests say about migrating COBOL systems?", pattern: '\mCOBOL\M', expect: sparse}

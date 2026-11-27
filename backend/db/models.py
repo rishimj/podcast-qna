@@ -170,6 +170,7 @@ class ResearchRun(Base):
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)  # Temporal workflow id
     conversation_id: Mapped[str] = mapped_column(String(64), index=True)  # no FK, as for artifacts
+    scope: Mapped[str | None] = mapped_column(String(128), index=True)  # who started it, for limits
     question: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(16), default="running")
     cost_usd: Mapped[float] = mapped_column(Float, default=0.0)

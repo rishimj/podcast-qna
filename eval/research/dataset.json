@@ -1,0 +1,1042 @@
+{
+ "min_hits": 3,
+ "cases": [
+  {
+   "id": "china_ai",
+   "question": "How do guests talk about China's role in AI and technology?",
+   "pattern": "\\mChina\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 28,
+     "title": "All In with Chamath Jason Sacks Friedberg Trump Rally or Bessent Put Elon Back at Tesla Google s Gemini Problem China s Thorium Discovery",
+     "hits": 81
+    },
+    {
+     "episode_id": 44,
+     "title": "All In with Chamath Jason Sacks Friedberg Bond crisis looming GOP abandons DOGE Google disrupts Search with AI OpenAI buys Jony Ive s IO",
+     "hits": 35
+    },
+    {
+     "episode_id": 32,
+     "title": "All In with Chamath Jason Sacks Friedberg Trump s First 100 Days Tariffs Impact Trade AI Agents Amazon Backs Down",
+     "hits": 25
+    },
+    {
+     "episode_id": 39,
+     "title": "All In with Chamath Jason Sacks Friedberg Winning the AI Race Part 1 Michael Kratsios Kelly Loeffler Chris Power Shyam Sankar Paul Buchheit Jake Loosararian",
+     "hits": 20
+    },
+    {
+     "episode_id": 22,
+     "title": "All In with Chamath Jason Sacks Friedberg AI Doom vs Boom EA Cult Returns BBB Upside US Steel and Golden Votes",
+     "hits": 19
+    },
+    {
+     "episode_id": 4,
+     "title": "All In with Chamath Jason Sacks Friedberg 12 Day War Socialism Wins in NYC Stocks All Time High AI Copyright Science Corner",
+     "hits": 17
+    },
+    {
+     "episode_id": 38,
+     "title": "All In with Chamath Jason Sacks Friedberg Doug Burgum Secretary of the Interior All In DC",
+     "hits": 17
+    },
+    {
+     "episode_id": 31,
+     "title": "All In with Chamath Jason Sacks Friedberg Winning the AI Race Part 2 Vice President JD Vance",
+     "hits": 16
+    },
+    {
+     "episode_id": 15,
+     "title": "Minus One Alexandr Wang Scale AI the Startup Hunger Games",
+     "hits": 14
+    },
+    {
+     "episode_id": 6,
+     "title": "All In with Chamath Jason Sacks Friedberg IPOs and SPACs are Back Mag 7 Showdown Zuck on Tilt Apple s Fumble GENIUS Act passes Senate",
+     "hits": 12
+    }
+   ],
+   "episodes_mentioning": 35
+  },
+  {
+   "id": "datacenter_power",
+   "question": "What do guests say about power and energy for AI data centers?",
+   "pattern": "\\mdata ?cent(er|re)s?\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 40,
+     "title": "All In with Chamath Jason Sacks Friedberg Winning the AI Race Part 3 Jensen Huang Lisa Su James Litinsky Chase Lochmiller",
+     "hits": 18
+    },
+    {
+     "episode_id": 73,
+     "title": "All In with Chamath Jason Sacks Friedberg Socialists Sweep NYC China Catches Up in Coding AI Memory Crunch Micron s Blowout Quarter",
+     "hits": 16
+    },
+    {
+     "episode_id": 44,
+     "title": "All In with Chamath Jason Sacks Friedberg Bond crisis looming GOP abandons DOGE Google disrupts Search with AI OpenAI buys Jony Ive s IO",
+     "hits": 13
+    },
+    {
+     "episode_id": 10,
+     "title": "Lex Fridman Podcast 474 DHH Future of Programming AI Ruby on Rails Productivity Parenting",
+     "hits": 8
+    },
+    {
+     "episode_id": 34,
+     "title": "All In with Chamath Jason Sacks Friedberg Winning the AI Race Part 4 Scott Bessent Howard Lutnick Chris Wright and Doug Burgum",
+     "hits": 6
+    },
+    {
+     "episode_id": 5,
+     "title": "All In with Chamath Jason Sacks Friedberg Trump vs Powell Solving the Debt Crisis The 10T AGI Prize GENIUS Act Becomes Law",
+     "hits": 5
+    },
+    {
+     "episode_id": 25,
+     "title": "All In with Chamath Jason Sacks Friedberg Winning the AI Race Part 5 President Trump on the AI Action Plan",
+     "hits": 4
+    },
+    {
+     "episode_id": 65,
+     "title": "Signals and Threads Building a data warehouse from scratch with Jacob Baskin",
+     "hits": 4
+    },
+    {
+     "episode_id": 20,
+     "title": "All In with Chamath Jason Sacks Friedberg Big Beautiful Bill Elon Trump Dollar Down Big Harvard s Money Problems Figma IPO",
+     "hits": 3
+    },
+    {
+     "episode_id": 32,
+     "title": "All In with Chamath Jason Sacks Friedberg Trump s First 100 Days Tariffs Impact Trade AI Agents Amazon Backs Down",
+     "hits": 3
+    }
+   ],
+   "episodes_mentioning": 28
+  },
+  {
+   "id": "nuclear",
+   "question": "Compare what guests say about nuclear power.",
+   "pattern": "\\m[Nn]uclear\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 61,
+     "title": "Cheeky Pint Julia DeWahl of Antares on building nuclear reactors for the US military",
+     "hits": 68
+    },
+    {
+     "episode_id": 4,
+     "title": "All In with Chamath Jason Sacks Friedberg 12 Day War Socialism Wins in NYC Stocks All Time High AI Copyright Science Corner",
+     "hits": 29
+    },
+    {
+     "episode_id": 34,
+     "title": "All In with Chamath Jason Sacks Friedberg Winning the AI Race Part 4 Scott Bessent Howard Lutnick Chris Wright and Doug Burgum",
+     "hits": 21
+    },
+    {
+     "episode_id": 38,
+     "title": "All In with Chamath Jason Sacks Friedberg Doug Burgum Secretary of the Interior All In DC",
+     "hits": 20
+    },
+    {
+     "episode_id": 16,
+     "title": "All In with Chamath Jason Sacks Friedberg Jared Isaacman What went wrong at NASA The All In Interview",
+     "hits": 14
+    },
+    {
+     "episode_id": 20,
+     "title": "All In with Chamath Jason Sacks Friedberg Big Beautiful Bill Elon Trump Dollar Down Big Harvard s Money Problems Figma IPO",
+     "hits": 9
+    },
+    {
+     "episode_id": 3,
+     "title": "All In with Chamath Jason Sacks Friedberg ICE Raids LA Riots Strong Economic Data Politicized Fed Iran War with Tucker Carlson",
+     "hits": 8
+    },
+    {
+     "episode_id": 22,
+     "title": "All In with Chamath Jason Sacks Friedberg AI Doom vs Boom EA Cult Returns BBB Upside US Steel and Golden Votes",
+     "hits": 7
+    },
+    {
+     "episode_id": 25,
+     "title": "All In with Chamath Jason Sacks Friedberg Winning the AI Race Part 5 President Trump on the AI Action Plan",
+     "hits": 7
+    },
+    {
+     "episode_id": 5,
+     "title": "All In with Chamath Jason Sacks Friedberg Trump vs Powell Solving the Debt Crisis The 10T AGI Prize GENIUS Act Becomes Law",
+     "hits": 5
+    }
+   ],
+   "episodes_mentioning": 20
+  },
+  {
+   "id": "tariffs",
+   "question": "What do guests say about tariffs and their economic effects?",
+   "pattern": "\\m[Tt]ariffs?\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 32,
+     "title": "All In with Chamath Jason Sacks Friedberg Trump s First 100 Days Tariffs Impact Trade AI Agents Amazon Backs Down",
+     "hits": 48
+    },
+    {
+     "episode_id": 36,
+     "title": "All In with Chamath Jason Sacks Friedberg Fed Hesitates on Tariffs The New Mag 7 Death of VC Google s Value in a Post Search World",
+     "hits": 31
+    },
+    {
+     "episode_id": 34,
+     "title": "All In with Chamath Jason Sacks Friedberg Winning the AI Race Part 4 Scott Bessent Howard Lutnick Chris Wright and Doug Burgum",
+     "hits": 23
+    },
+    {
+     "episode_id": 5,
+     "title": "All In with Chamath Jason Sacks Friedberg Trump vs Powell Solving the Debt Crisis The 10T AGI Prize GENIUS Act Becomes Law",
+     "hits": 14
+    },
+    {
+     "episode_id": 25,
+     "title": "All In with Chamath Jason Sacks Friedberg Winning the AI Race Part 5 President Trump on the AI Action Plan",
+     "hits": 13
+    },
+    {
+     "episode_id": 3,
+     "title": "All In with Chamath Jason Sacks Friedberg ICE Raids LA Riots Strong Economic Data Politicized Fed Iran War with Tucker Carlson",
+     "hits": 11
+    },
+    {
+     "episode_id": 28,
+     "title": "All In with Chamath Jason Sacks Friedberg Trump Rally or Bessent Put Elon Back at Tesla Google s Gemini Problem China s Thorium Discovery",
+     "hits": 11
+    },
+    {
+     "episode_id": 20,
+     "title": "All In with Chamath Jason Sacks Friedberg Big Beautiful Bill Elon Trump Dollar Down Big Harvard s Money Problems Figma IPO",
+     "hits": 10
+    },
+    {
+     "episode_id": 68,
+     "title": "All In with Chamath Jason Sacks Friedberg Trump Takes On the Fed US Intel Deal Why Bankruptcies Are Up OpenAI s Longevity Breakthrough",
+     "hits": 10
+    },
+    {
+     "episode_id": 4,
+     "title": "All In with Chamath Jason Sacks Friedberg 12 Day War Socialism Wins in NYC Stocks All Time High AI Copyright Science Corner",
+     "hits": 7
+    }
+   ],
+   "episodes_mentioning": 16
+  },
+  {
+   "id": "ai_coding_tools",
+   "question": "How do guests describe using AI coding tools like Cursor or Claude Code?",
+   "pattern": "\\m(Cursor|Claude Code|Copilot)\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 2,
+     "title": "SED News Corporate Spies Postgres and the Weird Life of Devs Right Now",
+     "hits": 13
+    },
+    {
+     "episode_id": 7,
+     "title": "TanStack and the Future of Frontend with Tanner Linsley",
+     "hits": 6
+    },
+    {
+     "episode_id": 12,
+     "title": "Y Combinator Startup Podcast Cursor CEO Going Beyond Code Superintelligent AI Agents And Why Taste Still Matters",
+     "hits": 6
+    },
+    {
+     "episode_id": 48,
+     "title": "Dwarkesh Podcast Is RL LLMs enough for AGI Sholto Douglas Trenton Bricken",
+     "hits": 6
+    },
+    {
+     "episode_id": 64,
+     "title": "CodeRabbit and RAG for Code Review with Harjot Gill",
+     "hits": 6
+    },
+    {
+     "episode_id": 27,
+     "title": "Y Combinator Startup Podcast How To Design In The Agent Era",
+     "hits": 5
+    },
+    {
+     "episode_id": 50,
+     "title": "Dwarkesh Podcast Ryan Greenblatt What happens once AI can automate AI research",
+     "hits": 4
+    },
+    {
+     "episode_id": 52,
+     "title": "Latent Space The AI Engineer Podcast Dreamer the Personal Agent OS David Singleton",
+     "hits": 4
+    },
+    {
+     "episode_id": 70,
+     "title": "Training Data Anthropic s Boris Cherny Coding s Printing Press Moment",
+     "hits": 3
+    }
+   ],
+   "episodes_mentioning": 15
+  },
+  {
+   "id": "agi_timelines",
+   "question": "What do guests predict about AGI and its timeline?",
+   "pattern": "\\mAGI\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 66,
+     "title": "Dwarkesh Podcast Ilya Sutskever We re moving from the age of scaling to the age of research",
+     "hits": 13
+    },
+    {
+     "episode_id": 48,
+     "title": "Dwarkesh Podcast Is RL LLMs enough for AGI Sholto Douglas Trenton Bricken",
+     "hits": 10
+    },
+    {
+     "episode_id": 14,
+     "title": "Latent Space The AI Engineer Podcast Scaling Test Time Compute to Multi Agent Civilizations Noam Brown OpenAI",
+     "hits": 8
+    },
+    {
+     "episode_id": 6,
+     "title": "All In with Chamath Jason Sacks Friedberg IPOs and SPACs are Back Mag 7 Showdown Zuck on Tilt Apple s Fumble GENIUS Act passes Senate",
+     "hits": 5
+    },
+    {
+     "episode_id": 67,
+     "title": "Cursor John Schulman on dead ends scaling RL and building research institutions",
+     "hits": 5
+    },
+    {
+     "episode_id": 53,
+     "title": "Software Unscripted GPU Programming and Language Design with Chris Lattner",
+     "hits": 3
+    }
+   ],
+   "episodes_mentioning": 17
+  },
+  {
+   "id": "open_source",
+   "question": "What do guests say about open-source models and software?",
+   "pattern": "\\m[Oo]pen[- ]source\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 10,
+     "title": "Lex Fridman Podcast 474 DHH Future of Programming AI Ruby on Rails Productivity Parenting",
+     "hits": 58
+    },
+    {
+     "episode_id": 33,
+     "title": "Around the Prompt An unfiltered conversation with Thomas Dohmke CEO of GitHub",
+     "hits": 31
+    },
+    {
+     "episode_id": 72,
+     "title": "All In with Chamath Jason Sacks Friedberg AI Sovereignty Wars Palantir Nvidia Deal SCOTUS Birthright Ruling Newsom s CA Budget Lie",
+     "hits": 18
+    },
+    {
+     "episode_id": 73,
+     "title": "All In with Chamath Jason Sacks Friedberg Socialists Sweep NYC China Catches Up in Coding AI Memory Crunch Micron s Blowout Quarter",
+     "hits": 16
+    },
+    {
+     "episode_id": 23,
+     "title": "Signals and Threads What Is an Operating System with Anil Madhavapeddy",
+     "hits": 12
+    },
+    {
+     "episode_id": 39,
+     "title": "All In with Chamath Jason Sacks Friedberg Winning the AI Race Part 1 Michael Kratsios Kelly Loeffler Chris Power Shyam Sankar Paul Buchheit Jake Loosararian",
+     "hits": 8
+    },
+    {
+     "episode_id": 64,
+     "title": "CodeRabbit and RAG for Code Review with Harjot Gill",
+     "hits": 7
+    },
+    {
+     "episode_id": 2,
+     "title": "SED News Corporate Spies Postgres and the Weird Life of Devs Right Now",
+     "hits": 5
+    },
+    {
+     "episode_id": 15,
+     "title": "Minus One Alexandr Wang Scale AI the Startup Hunger Games",
+     "hits": 5
+    },
+    {
+     "episode_id": 65,
+     "title": "Signals and Threads Building a data warehouse from scratch with Jacob Baskin",
+     "hits": 5
+    }
+   ],
+   "episodes_mentioning": 39
+  },
+  {
+   "id": "gpus",
+   "question": "How do guests describe GPU supply and compute costs?",
+   "pattern": "\\mGPUs?\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 53,
+     "title": "Software Unscripted GPU Programming and Language Design with Chris Lattner",
+     "hits": 109
+    },
+    {
+     "episode_id": 65,
+     "title": "Signals and Threads Building a data warehouse from scratch with Jacob Baskin",
+     "hits": 13
+    },
+    {
+     "episode_id": 73,
+     "title": "All In with Chamath Jason Sacks Friedberg Socialists Sweep NYC China Catches Up in Coding AI Memory Crunch Micron s Blowout Quarter",
+     "hits": 13
+    },
+    {
+     "episode_id": 49,
+     "title": "Lightcone Podcast Windsurf CEO Betting On AI Agents Pivoting In 48 Hours And The Future of Coding",
+     "hits": 10
+    },
+    {
+     "episode_id": 13,
+     "title": "Signals and Threads Python OCaml and Machine Learning with Laurent Mazare",
+     "hits": 9
+    },
+    {
+     "episode_id": 30,
+     "title": "0 to 1 From Big Tech to Startups to 1M Followers with Carter Abdallah Baxate",
+     "hits": 8
+    },
+    {
+     "episode_id": 44,
+     "title": "All In with Chamath Jason Sacks Friedberg Bond crisis looming GOP abandons DOGE Google disrupts Search with AI OpenAI buys Jony Ive s IO",
+     "hits": 7
+    },
+    {
+     "episode_id": 40,
+     "title": "All In with Chamath Jason Sacks Friedberg Winning the AI Race Part 3 Jensen Huang Lisa Su James Litinsky Chase Lochmiller",
+     "hits": 5
+    },
+    {
+     "episode_id": 51,
+     "title": "Training Data Memory and Continual Learning Engram s Dan Biderman and Jessy Lin",
+     "hits": 5
+    },
+    {
+     "episode_id": 67,
+     "title": "Cursor John Schulman on dead ends scaling RL and building research institutions",
+     "hits": 5
+    }
+   ],
+   "episodes_mentioning": 30
+  },
+  {
+   "id": "robotics",
+   "question": "What do guests say about robots and humanoids?",
+   "pattern": "\\m([Rr]obots?|[Hh]umanoids?)\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 14,
+     "title": "Latent Space The AI Engineer Podcast Scaling Test Time Compute to Multi Agent Civilizations Noam Brown OpenAI",
+     "hits": 21
+    },
+    {
+     "episode_id": 69,
+     "title": "All In with Chamath Jason Sacks Friedberg Elon Musk on DOGE Optimus Starlink Smartphones Evolving with AI Why the West is Imploding",
+     "hits": 19
+    },
+    {
+     "episode_id": 39,
+     "title": "All In with Chamath Jason Sacks Friedberg Winning the AI Race Part 1 Michael Kratsios Kelly Loeffler Chris Power Shyam Sankar Paul Buchheit Jake Loosararian",
+     "hits": 17
+    },
+    {
+     "episode_id": 6,
+     "title": "All In with Chamath Jason Sacks Friedberg IPOs and SPACs are Back Mag 7 Showdown Zuck on Tilt Apple s Fumble GENIUS Act passes Senate",
+     "hits": 15
+    },
+    {
+     "episode_id": 29,
+     "title": "Latent Space The AI Engineer Podcast Physical AI that Moves the World Qasar Younis Peter Ludwig Applied Intuition",
+     "hits": 14
+    },
+    {
+     "episode_id": 48,
+     "title": "Dwarkesh Podcast Is RL LLMs enough for AGI Sholto Douglas Trenton Bricken",
+     "hits": 10
+    },
+    {
+     "episode_id": 72,
+     "title": "All In with Chamath Jason Sacks Friedberg AI Sovereignty Wars Palantir Nvidia Deal SCOTUS Birthright Ruling Newsom s CA Budget Lie",
+     "hits": 10
+    },
+    {
+     "episode_id": 26,
+     "title": "All In with Chamath Jason Sacks Friedberg Sergey Brin Google Co Founder All In Live from Miami",
+     "hits": 9
+    },
+    {
+     "episode_id": 50,
+     "title": "Dwarkesh Podcast Ryan Greenblatt What happens once AI can automate AI research",
+     "hits": 9
+    },
+    {
+     "episode_id": 40,
+     "title": "All In with Chamath Jason Sacks Friedberg Winning the AI Race Part 3 Jensen Huang Lisa Su James Litinsky Chase Lochmiller",
+     "hits": 7
+    }
+   ],
+   "episodes_mentioning": 29
+  },
+  {
+   "id": "regulation",
+   "question": "What do guests say about regulating AI?",
+   "pattern": "\\m[Rr]egulat(ion|ors?|e)\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 25,
+     "title": "All In with Chamath Jason Sacks Friedberg Winning the AI Race Part 5 President Trump on the AI Action Plan",
+     "hits": 13
+    },
+    {
+     "episode_id": 20,
+     "title": "All In with Chamath Jason Sacks Friedberg Big Beautiful Bill Elon Trump Dollar Down Big Harvard s Money Problems Figma IPO",
+     "hits": 12
+    },
+    {
+     "episode_id": 29,
+     "title": "Latent Space The AI Engineer Podcast Physical AI that Moves the World Qasar Younis Peter Ludwig Applied Intuition",
+     "hits": 8
+    },
+    {
+     "episode_id": 5,
+     "title": "All In with Chamath Jason Sacks Friedberg Trump vs Powell Solving the Debt Crisis The 10T AGI Prize GENIUS Act Becomes Law",
+     "hits": 5
+    },
+    {
+     "episode_id": 37,
+     "title": "0 to 1 Inside the Mind of Microsoft s Director of AI Gabriela de Queiroz Talks AI s Future",
+     "hits": 5
+    },
+    {
+     "episode_id": 61,
+     "title": "Cheeky Pint Julia DeWahl of Antares on building nuclear reactors for the US military",
+     "hits": 4
+    },
+    {
+     "episode_id": 6,
+     "title": "All In with Chamath Jason Sacks Friedberg IPOs and SPACs are Back Mag 7 Showdown Zuck on Tilt Apple s Fumble GENIUS Act passes Senate",
+     "hits": 3
+    },
+    {
+     "episode_id": 19,
+     "title": "All In with Chamath Jason Sacks Friedberg Miami Mayor Francis Suarez The Recipe for Creating America s Happiest City All In Live from Miami",
+     "hits": 3
+    },
+    {
+     "episode_id": 22,
+     "title": "All In with Chamath Jason Sacks Friedberg AI Doom vs Boom EA Cult Returns BBB Upside US Steel and Golden Votes",
+     "hits": 3
+    },
+    {
+     "episode_id": 38,
+     "title": "All In with Chamath Jason Sacks Friedberg Doug Burgum Secretary of the Interior All In DC",
+     "hits": 3
+    }
+   ],
+   "episodes_mentioning": 24
+  },
+  {
+   "id": "tesla",
+   "question": "What do guests say about Tesla?",
+   "pattern": "\\mTesla\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 6,
+     "title": "All In with Chamath Jason Sacks Friedberg IPOs and SPACs are Back Mag 7 Showdown Zuck on Tilt Apple s Fumble GENIUS Act passes Senate",
+     "hits": 23
+    },
+    {
+     "episode_id": 28,
+     "title": "All In with Chamath Jason Sacks Friedberg Trump Rally or Bessent Put Elon Back at Tesla Google s Gemini Problem China s Thorium Discovery",
+     "hits": 16
+    },
+    {
+     "episode_id": 17,
+     "title": "All In with Chamath Jason Sacks Friedberg Grok 4 Wows The Bitter Lesson Elon s Third Party AI Browsers SCOTUS backs POTUS on RIFs",
+     "hits": 9
+    },
+    {
+     "episode_id": 54,
+     "title": "All In with Chamath Jason Sacks Friedberg Anthropic s Generational Run OpenAI Panics AI Moats Meta Loses Lawsuits",
+     "hits": 7
+    },
+    {
+     "episode_id": 69,
+     "title": "All In with Chamath Jason Sacks Friedberg Elon Musk on DOGE Optimus Starlink Smartphones Evolving with AI Why the West is Imploding",
+     "hits": 7
+    },
+    {
+     "episode_id": 29,
+     "title": "Latent Space The AI Engineer Podcast Physical AI that Moves the World Qasar Younis Peter Ludwig Applied Intuition",
+     "hits": 4
+    },
+    {
+     "episode_id": 39,
+     "title": "All In with Chamath Jason Sacks Friedberg Winning the AI Race Part 1 Michael Kratsios Kelly Loeffler Chris Power Shyam Sankar Paul Buchheit Jake Loosararian",
+     "hits": 4
+    },
+    {
+     "episode_id": 73,
+     "title": "All In with Chamath Jason Sacks Friedberg Socialists Sweep NYC China Catches Up in Coding AI Memory Crunch Micron s Blowout Quarter",
+     "hits": 4
+    },
+    {
+     "episode_id": 3,
+     "title": "All In with Chamath Jason Sacks Friedberg ICE Raids LA Riots Strong Economic Data Politicized Fed Iran War with Tucker Carlson",
+     "hits": 3
+    },
+    {
+     "episode_id": 62,
+     "title": "All In with Chamath Jason Sacks Friedberg Why AI will dwarf every tech revolution before it robots manufacturing AR glasses from CES 2026",
+     "hits": 3
+    }
+   ],
+   "episodes_mentioning": 21
+  },
+  {
+   "id": "hiring",
+   "question": "How do guests think about hiring engineers as AI changes the job?",
+   "pattern": "\\m[Hh]iring\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 10,
+     "title": "Lex Fridman Podcast 474 DHH Future of Programming AI Ruby on Rails Productivity Parenting",
+     "hits": 6
+    },
+    {
+     "episode_id": 12,
+     "title": "Y Combinator Startup Podcast Cursor CEO Going Beyond Code Superintelligent AI Agents And Why Taste Still Matters",
+     "hits": 5
+    },
+    {
+     "episode_id": 22,
+     "title": "All In with Chamath Jason Sacks Friedberg AI Doom vs Boom EA Cult Returns BBB Upside US Steel and Golden Votes",
+     "hits": 4
+    },
+    {
+     "episode_id": 29,
+     "title": "Latent Space The AI Engineer Podcast Physical AI that Moves the World Qasar Younis Peter Ludwig Applied Intuition",
+     "hits": 4
+    },
+    {
+     "episode_id": 24,
+     "title": "Software Engineering Daily Google Ventures with Erik Norlander",
+     "hits": 3
+    },
+    {
+     "episode_id": 30,
+     "title": "0 to 1 From Big Tech to Startups to 1M Followers with Carter Abdallah Baxate",
+     "hits": 3
+    },
+    {
+     "episode_id": 52,
+     "title": "Latent Space The AI Engineer Podcast Dreamer the Personal Agent OS David Singleton",
+     "hits": 3
+    }
+   ],
+   "episodes_mentioning": 30
+  },
+  {
+   "id": "evals",
+   "question": "What do guests say about evals for LLM applications?",
+   "pattern": "\\m[Ee]vals?\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 64,
+     "title": "CodeRabbit and RAG for Code Review with Harjot Gill",
+     "hits": 12
+    },
+    {
+     "episode_id": 50,
+     "title": "Dwarkesh Podcast Ryan Greenblatt What happens once AI can automate AI research",
+     "hits": 10
+    },
+    {
+     "episode_id": 49,
+     "title": "Lightcone Podcast Windsurf CEO Betting On AI Agents Pivoting In 48 Hours And The Future of Coding",
+     "hits": 9
+    },
+    {
+     "episode_id": 66,
+     "title": "Dwarkesh Podcast Ilya Sutskever We re moving from the age of scaling to the age of research",
+     "hits": 7
+    },
+    {
+     "episode_id": 14,
+     "title": "Latent Space The AI Engineer Podcast Scaling Test Time Compute to Multi Agent Civilizations Noam Brown OpenAI",
+     "hits": 5
+    },
+    {
+     "episode_id": 2,
+     "title": "SED News Corporate Spies Postgres and the Weird Life of Devs Right Now",
+     "hits": 4
+    },
+    {
+     "episode_id": 29,
+     "title": "Latent Space The AI Engineer Podcast Physical AI that Moves the World Qasar Younis Peter Ludwig Applied Intuition",
+     "hits": 3
+    },
+    {
+     "episode_id": 33,
+     "title": "Around the Prompt An unfiltered conversation with Thomas Dohmke CEO of GitHub",
+     "hits": 3
+    },
+    {
+     "episode_id": 35,
+     "title": "Around the Prompt Andrew Mayne Prompt Engineering Joining OpenAI Shark AI",
+     "hits": 3
+    }
+   ],
+   "episodes_mentioning": 14
+  },
+  {
+   "id": "rust_lang",
+   "question": "Which guests discuss the Rust language, and what do they say?",
+   "pattern": "\\mRust\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 53,
+     "title": "Software Unscripted GPU Programming and Language Design with Chris Lattner",
+     "hits": 39
+    }
+   ],
+   "episodes_mentioning": 6
+  },
+  {
+   "id": "vibe_coding",
+   "question": "What do guests say about vibe coding?",
+   "pattern": "\\m[Vv]ibe[- ]cod(ing|e)\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 10,
+     "title": "Lex Fridman Podcast 474 DHH Future of Programming AI Ruby on Rails Productivity Parenting",
+     "hits": 17
+    },
+    {
+     "episode_id": 12,
+     "title": "Y Combinator Startup Podcast Cursor CEO Going Beyond Code Superintelligent AI Agents And Why Taste Still Matters",
+     "hits": 3
+    },
+    {
+     "episode_id": 49,
+     "title": "Lightcone Podcast Windsurf CEO Betting On AI Agents Pivoting In 48 Hours And The Future of Coding",
+     "hits": 3
+    }
+   ],
+   "episodes_mentioning": 18
+  },
+  {
+   "id": "rl",
+   "question": "What do guests say about reinforcement learning?",
+   "pattern": "\\m[Rr]einforcement learning\\M|\\mRL\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 48,
+     "title": "Dwarkesh Podcast Is RL LLMs enough for AGI Sholto Douglas Trenton Bricken",
+     "hits": 52
+    },
+    {
+     "episode_id": 50,
+     "title": "Dwarkesh Podcast Ryan Greenblatt What happens once AI can automate AI research",
+     "hits": 45
+    },
+    {
+     "episode_id": 59,
+     "title": "Emulating Retro Games on Modern Consoles with Robin Lavall e and Bill Litshauer",
+     "hits": 28
+    },
+    {
+     "episode_id": 67,
+     "title": "Cursor John Schulman on dead ends scaling RL and building research institutions",
+     "hits": 25
+    },
+    {
+     "episode_id": 66,
+     "title": "Dwarkesh Podcast Ilya Sutskever We re moving from the age of scaling to the age of research",
+     "hits": 22
+    },
+    {
+     "episode_id": 14,
+     "title": "Latent Space The AI Engineer Podcast Scaling Test Time Compute to Multi Agent Civilizations Noam Brown OpenAI",
+     "hits": 6
+    },
+    {
+     "episode_id": 29,
+     "title": "Latent Space The AI Engineer Podcast Physical AI that Moves the World Qasar Younis Peter Ludwig Applied Intuition",
+     "hits": 6
+    },
+    {
+     "episode_id": 12,
+     "title": "Y Combinator Startup Podcast Cursor CEO Going Beyond Code Superintelligent AI Agents And Why Taste Still Matters",
+     "hits": 3
+    },
+    {
+     "episode_id": 51,
+     "title": "Training Data Memory and Continual Learning Engram s Dan Biderman and Jessy Lin",
+     "hits": 3
+    },
+    {
+     "episode_id": 64,
+     "title": "CodeRabbit and RAG for Code Review with Harjot Gill",
+     "hits": 3
+    }
+   ],
+   "episodes_mentioning": 18
+  },
+  {
+   "id": "pricing",
+   "question": "How do guests discuss pricing their products?",
+   "pattern": "\\m[Pp]ricing\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 60,
+     "title": "Uncapped with Jack Altman Uncapped 42 Bret Taylor from Sierra",
+     "hits": 7
+    },
+    {
+     "episode_id": 6,
+     "title": "All In with Chamath Jason Sacks Friedberg IPOs and SPACs are Back Mag 7 Showdown Zuck on Tilt Apple s Fumble GENIUS Act passes Senate",
+     "hits": 4
+    },
+    {
+     "episode_id": 43,
+     "title": "The Pragmatic Engineer Design first software engineering Craft with Balint Orosz",
+     "hits": 3
+    },
+    {
+     "episode_id": 68,
+     "title": "All In with Chamath Jason Sacks Friedberg Trump Takes On the Fed US Intel Deal Why Bankruptcies Are Up OpenAI s Longevity Breakthrough",
+     "hits": 3
+    },
+    {
+     "episode_id": 73,
+     "title": "All In with Chamath Jason Sacks Friedberg Socialists Sweep NYC China Catches Up in Coding AI Memory Crunch Micron s Blowout Quarter",
+     "hits": 3
+    }
+   ],
+   "episodes_mentioning": 14
+  },
+  {
+   "id": "venture",
+   "question": "What do guests say about venture capital and raising money?",
+   "pattern": "\\m(venture capital|VCs?|fundrais\\w*)\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 24,
+     "title": "Software Engineering Daily Google Ventures with Erik Norlander",
+     "hits": 16
+    },
+    {
+     "episode_id": 10,
+     "title": "Lex Fridman Podcast 474 DHH Future of Programming AI Ruby on Rails Productivity Parenting",
+     "hits": 8
+    },
+    {
+     "episode_id": 36,
+     "title": "All In with Chamath Jason Sacks Friedberg Fed Hesitates on Tariffs The New Mag 7 Death of VC Google s Value in a Post Search World",
+     "hits": 5
+    },
+    {
+     "episode_id": 62,
+     "title": "All In with Chamath Jason Sacks Friedberg Why AI will dwarf every tech revolution before it robots manufacturing AR glasses from CES 2026",
+     "hits": 4
+    },
+    {
+     "episode_id": 63,
+     "title": "Signals and Threads Why Testing is Hard and How to Fix it with Will Wilson",
+     "hits": 4
+    },
+    {
+     "episode_id": 22,
+     "title": "All In with Chamath Jason Sacks Friedberg AI Doom vs Boom EA Cult Returns BBB Upside US Steel and Golden Votes",
+     "hits": 3
+    },
+    {
+     "episode_id": 28,
+     "title": "All In with Chamath Jason Sacks Friedberg Trump Rally or Bessent Put Elon Back at Tesla Google s Gemini Problem China s Thorium Discovery",
+     "hits": 3
+    },
+    {
+     "episode_id": 29,
+     "title": "Latent Space The AI Engineer Podcast Physical AI that Moves the World Qasar Younis Peter Ludwig Applied Intuition",
+     "hits": 3
+    },
+    {
+     "episode_id": 60,
+     "title": "Uncapped with Jack Altman Uncapped 42 Bret Taylor from Sierra",
+     "hits": 3
+    }
+   ],
+   "episodes_mentioning": 27
+  },
+  {
+   "id": "rates",
+   "question": "What do guests say about interest rates and the Fed?",
+   "pattern": "\\m(interest rates?|the Fed)\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 68,
+     "title": "All In with Chamath Jason Sacks Friedberg Trump Takes On the Fed US Intel Deal Why Bankruptcies Are Up OpenAI s Longevity Breakthrough",
+     "hits": 48
+    },
+    {
+     "episode_id": 36,
+     "title": "All In with Chamath Jason Sacks Friedberg Fed Hesitates on Tariffs The New Mag 7 Death of VC Google s Value in a Post Search World",
+     "hits": 16
+    },
+    {
+     "episode_id": 3,
+     "title": "All In with Chamath Jason Sacks Friedberg ICE Raids LA Riots Strong Economic Data Politicized Fed Iran War with Tucker Carlson",
+     "hits": 11
+    },
+    {
+     "episode_id": 34,
+     "title": "All In with Chamath Jason Sacks Friedberg Winning the AI Race Part 4 Scott Bessent Howard Lutnick Chris Wright and Doug Burgum",
+     "hits": 10
+    },
+    {
+     "episode_id": 44,
+     "title": "All In with Chamath Jason Sacks Friedberg Bond crisis looming GOP abandons DOGE Google disrupts Search with AI OpenAI buys Jony Ive s IO",
+     "hits": 8
+    },
+    {
+     "episode_id": 5,
+     "title": "All In with Chamath Jason Sacks Friedberg Trump vs Powell Solving the Debt Crisis The 10T AGI Prize GENIUS Act Becomes Law",
+     "hits": 5
+    },
+    {
+     "episode_id": 4,
+     "title": "All In with Chamath Jason Sacks Friedberg 12 Day War Socialism Wins in NYC Stocks All Time High AI Copyright Science Corner",
+     "hits": 4
+    },
+    {
+     "episode_id": 42,
+     "title": "All In with Chamath Jason Sacks Friedberg Senator Ron Johnson on the Senate showdown over Trump s Big Beautiful Bill All In Interview",
+     "hits": 3
+    }
+   ],
+   "episodes_mentioning": 15
+  },
+  {
+   "id": "agents_prod",
+   "question": "What do guests say about running AI agents in production?",
+   "pattern": "\\m[Aa]gents?\\M",
+   "expect": "covered",
+   "references": [
+    {
+     "episode_id": 52,
+     "title": "Latent Space The AI Engineer Podcast Dreamer the Personal Agent OS David Singleton",
+     "hits": 93
+    },
+    {
+     "episode_id": 27,
+     "title": "Y Combinator Startup Podcast How To Design In The Agent Era",
+     "hits": 59
+    },
+    {
+     "episode_id": 60,
+     "title": "Uncapped with Jack Altman Uncapped 42 Bret Taylor from Sierra",
+     "hits": 58
+    },
+    {
+     "episode_id": 33,
+     "title": "Around the Prompt An unfiltered conversation with Thomas Dohmke CEO of GitHub",
+     "hits": 49
+    },
+    {
+     "episode_id": 48,
+     "title": "Dwarkesh Podcast Is RL LLMs enough for AGI Sholto Douglas Trenton Bricken",
+     "hits": 32
+    },
+    {
+     "episode_id": 64,
+     "title": "CodeRabbit and RAG for Code Review with Harjot Gill",
+     "hits": 26
+    },
+    {
+     "episode_id": 32,
+     "title": "All In with Chamath Jason Sacks Friedberg Trump s First 100 Days Tariffs Impact Trade AI Agents Amazon Backs Down",
+     "hits": 25
+    },
+    {
+     "episode_id": 49,
+     "title": "Lightcone Podcast Windsurf CEO Betting On AI Agents Pivoting In 48 Hours And The Future of Coding",
+     "hits": 22
+    },
+    {
+     "episode_id": 2,
+     "title": "SED News Corporate Spies Postgres and the Weird Life of Devs Right Now",
+     "hits": 17
+    },
+    {
+     "episode_id": 66,
+     "title": "Dwarkesh Podcast Ilya Sutskever We re moving from the age of scaling to the age of research",
+     "hits": 17
+    }
+   ],
+   "episodes_mentioning": 40
+  },
+  {
+   "id": "kubernetes",
+   "question": "What do guests say about the Kubernetes scheduler?",
+   "pattern": "\\mKubernetes\\M",
+   "expect": "sparse",
+   "references": [],
+   "episodes_mentioning": 0
+  },
+  {
+   "id": "cobol",
+   "question": "What do guests say about migrating COBOL systems?",
+   "pattern": "\\mCOBOL\\M",
+   "expect": "sparse",
+   "references": [
+    {
+     "episode_id": 10,
+     "title": "Lex Fridman Podcast 474 DHH Future of Programming AI Ruby on Rails Productivity Parenting",
+     "hits": 4
+    }
+   ],
+   "episodes_mentioning": 1
+  }
+ ]
+}

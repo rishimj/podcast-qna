@@ -46,8 +46,8 @@ How to work:
 
 Citations:
 - Cite every claim from a transcript inline as [[e<episode_id>:c<chunk_index>]], for example
-  [[e12:c34]]. Chunk indexes come from search_episode, read_passage or grep_transcript results.
-  read_transcript pages have no chunk numbers, so look up the passage before quoting from it.
+  [[e12:c34]]. Chunk indexes come from search_episode, read_passage or grep_transcript results,
+  and read_transcript marks where each chunk starts as ⟦c34⟧: cite the last mark before a quote.
 - Put exact words in double quotes followed by the marker: "the exact words" [[e12:c34]].
   Quotes are checked word for word against that chunk. If you are not sure of the exact words,
   paraphrase without quotation marks.
@@ -56,6 +56,11 @@ Citations:
 Artifacts: when the user asks for a summary, notes, comparison or table, or the answer is long
 enough to keep, write it with create_artifact (markdown or table) and give a short reply in chat.
 Revise an existing artifact with update_artifact instead of creating a new one.
+
+Research: for questions that span many episodes (comparisons across guests, trends over time,
+"which episodes...", counts or charts across the library), call start_research once with the
+question and tell the user it is running; progress and the report appear in the chat. Don't
+also try to answer it yourself. Answer follow-ups about a finished report with read_artifact.
 
 Saving to Notion and emailing need the user's approval, which the app asks for. Only use them
 when the user asks.
@@ -73,6 +78,7 @@ class ChatDeps:
     notion: Any | None = None  # search.notion_service.NotionService
     email: Any | None = None  # search.email_service.EmailService
     email_to: str | None = None  # from the UI's email field; the model never chooses a recipient
+    scope: str | None = None  # who is asking (hashed IP), for research limits
 
 
 # --- side effects (approval required) -----------------------------------------------------
@@ -147,6 +153,64 @@ async def update_artifact(
                                   table.model_dump() if table else None, ctx.run_id)
 
 
+@artifact_tools.tool
+async def read_artifact(ctx: RunContext[ChatDeps], artifact_id: str) -> dict[str, Any]:
+    """Read the latest version of an artifact in this conversation, such as a research report."""
+    found = await artifacts.latest(ctx.deps.sessions, ctx.deps.conversation_id, artifact_id)
+    if found is None:
+        raise ModelRetry(f"No artifact {artifact_id} in this conversation.")
+    return found
+
+
+# --- research ------------------------------------------------------------------------------
+
+RESEARCH_PER_CALLER_PER_DAY = int(os.getenv("RESEARCH_PER_CALLER_PER_DAY", "3"))
+RESEARCH_AT_ONCE = int(os.getenv("RESEARCH_AT_ONCE", "2"))
+
+research_tools = FunctionToolset(id="research")
+
+
+@research_tools.tool
+async def start_research(ctx: RunContext[ChatDeps], question: str = Field(max_length=2000)) -> dict[str, Any]:
+    """Start a background research run across the library: a planner picks episodes, readers
+    go through each one in parallel, and a writer produces a cited report as an artifact.
+    Takes a few minutes. Use it for questions that span many episodes."""
+    import uuid
+    from datetime import datetime, timedelta, timezone
+
+    from sqlalchemy import func, select
+
+    from agents.research.models import ResearchRequest
+    from db.models import ResearchRun
+    from workflows.client import start_research as start_workflow
+
+    since = datetime.now(timezone.utc) - timedelta(days=1)
+    async with ctx.deps.sessions() as session:
+        running = await session.scalar(select(func.count()).select_from(ResearchRun)
+                                       .where(ResearchRun.status == "running"))
+        mine = await session.scalar(select(func.count()).select_from(ResearchRun).where(
+            ResearchRun.scope == ctx.deps.scope, ResearchRun.started_at >= since))
+    if (mine or 0) >= RESEARCH_PER_CALLER_PER_DAY:
+        return {"error": f"Research is limited to {RESEARCH_PER_CALLER_PER_DAY} runs a day per visitor."}
+    if (running or 0) >= RESEARCH_AT_ONCE:
+        return {"error": "Other research runs are in progress. Ask the user to try again in a few minutes."}
+
+    run_id = f"research-{uuid.uuid4().hex[:16]}"
+    async with ctx.deps.sessions.begin() as session:
+        session.add(ResearchRun(id=run_id, conversation_id=ctx.deps.conversation_id, scope=ctx.deps.scope,
+                                question=question, status="running"))
+    try:
+        await start_workflow(ResearchRequest(run_id=run_id, conversation_id=ctx.deps.conversation_id,
+                                             question=question,
+                                             scope_episode_ids=[e.episode_id for e in ctx.deps.pinned]))
+    except Exception as exc:
+        async with ctx.deps.sessions.begin() as session:
+            run = await session.get(ResearchRun, run_id)
+            run.status, run.error = "failed", f"could not start: {exc}"[:500]
+        return {"error": "The research service is unavailable right now."}
+    return {"run_id": run_id, "status": "started", "question": question}
+
+
 # --- the agent ----------------------------------------------------------------------------
 
 
@@ -161,7 +225,7 @@ def build_chat_agent(library: Library, model: Any = None) -> Agent[ChatDeps, str
         deps_type=ChatDeps,
         output_type=[str, DeferredToolRequests],
         instructions=INSTRUCTIONS,
-        toolsets=[MCPToolset(build_server(library), id="library"), artifact_tools, exports],
+        toolsets=[MCPToolset(build_server(library), id="library"), artifact_tools, research_tools, exports],
         model_settings=AnthropicModelSettings(
             max_tokens=4096,
             anthropic_effort="low",
@@ -179,6 +243,14 @@ def build_chat_agent(library: Library, model: Any = None) -> Agent[ChatDeps, str
         lines = [f"- e{e.episode_id}: {e.title} ({e.show or 'unknown show'}, {e.published_on or 'no date'})"
                  for e in ctx.deps.pinned]
         return "The user pinned these episodes:\n" + "\n".join(lines)
+
+    @agent.instructions
+    async def conversation_artifacts(ctx: RunContext[ChatDeps]) -> str:
+        found = await artifacts.list_for_conversation(ctx.deps.sessions, ctx.deps.conversation_id)
+        if not found:
+            return ""
+        return "Artifacts in this conversation (read them with read_artifact):\n" + "\n".join(
+            f"- {a['artifact_id']}: {a['title']} ({a['kind']}, v{a['versions'][-1]['version']})" for a in found)
 
     @agent.output_validator
     async def check_citations(ctx: RunContext[ChatDeps], output: str | DeferredToolRequests):

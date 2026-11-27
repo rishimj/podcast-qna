@@ -14,6 +14,8 @@ const LABELS: Record<string, string> = {
   list_episodes: "Browsed the catalog",
   create_artifact: "Created an artifact",
   update_artifact: "Updated an artifact",
+  read_artifact: "Read an artifact",
+  start_research: "Started research",
   save_to_notion: "Save to Notion",
   email_summary: "Send email",
 };
@@ -81,4 +83,10 @@ export function artifactFromTool(part: ToolPart): string | null {
     return output?.artifact_id ?? null;
   }
   return null;
+}
+
+export function researchRun(part: ToolPart): { run_id: string; question: string } | null {
+  if (getToolOrDynamicToolName(part) !== "start_research" || part.state !== "output-available") return null;
+  const output = part.output as { run_id?: string; question?: string } | undefined;
+  return output?.run_id ? { run_id: output.run_id, question: output.question ?? "" } : null;
 }

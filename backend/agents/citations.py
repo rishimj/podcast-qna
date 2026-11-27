@@ -54,7 +54,11 @@ def parse_answer(answer: str) -> CitedAnswer:
     return CitedAnswer(answer=answer, citations=citations, quotes=quotes)
 
 
+CHUNK_MARKS = re.compile(r"⟦c\d+⟧")
+
+
 def normalize(text: str) -> str:
+    text = CHUNK_MARKS.sub("", text)  # read_transcript's chunk marks are not part of the transcript
     text = unicodedata.normalize("NFKC", text).lower()
     text = text.translate(str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "—": "-", "–": "-"}))
     text = re.sub(r"[^\w'\s-]", " ", text)  # punctuation differs between transcripts and quotes

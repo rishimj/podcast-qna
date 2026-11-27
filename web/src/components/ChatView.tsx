@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { API_BASE, local, type EpisodeRef } from "../api";
 import { EpisodePicker } from "./EpisodePicker";
 import { Markdown, type OnCite } from "./Markdown";
-import { ApprovalCard, artifactFromTool, isTool, ToolRow, wantsApproval } from "./ToolPart";
+import { ResearchCard } from "./ResearchCard";
+import { ApprovalCard, artifactFromTool, isTool, researchRun, ToolRow, wantsApproval } from "./ToolPart";
 
 const SUGGESTIONS = [
   "What are the main arguments in my most recent episode?",
@@ -102,6 +103,11 @@ export function ChatView({ conversationId, initialMessages, onTurnDone, onArtifa
                 if (wantsApproval(part)) {
                   return <ApprovalCard key={i} part={part}
                     onRespond={(id, approved) => addToolApprovalResponse({ id, approved })} />;
+                }
+                const research = researchRun(part);
+                if (research) {
+                  return <ResearchCard key={i} runId={research.run_id} question={research.question}
+                                       onOpenArtifact={onArtifact} />;
                 }
                 const artifactId = artifactFromTool(part);
                 return (

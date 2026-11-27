@@ -1,0 +1,8 @@
+# Temporal dynamic config. Small single-node deployment: keep payloads modest so a
+# misbehaving run fails fast instead of bloating history.
+limit.blobSize.error:
+  - value: 2097152
+limit.blobSize.warn:
+  - value: 524288
+system.forceSearchAttributesCacheRefreshOnRead:
+  - value: true

@@ -42,7 +42,7 @@ def passage_end(text, last_chunk, size=70, overlap=10):
 
 
 async def test_read_transcript_pages_through_whole_episode(library):
-    page = await library.read_transcript(1, max_chars=1)  # clamped up to the 1,000 minimum
+    page = await library.read_transcript(1, max_chars=1, mark_chunks=False)  # clamped up to 1,000
     assert page.text == EP1 and page.next_offset is None and page.total_chars == len(EP1)
     with pytest.raises(LibraryError):
         await library.read_transcript(1, offset=10_000)
@@ -82,3 +82,13 @@ def test_stopword_only_queries_skip_the_empty_sparse_vector():
 
     assert sparse_arg({"indices": [], "values": []}) == {}
     assert sparse_arg({"indices": [3], "values": [0.5]}) == {"sparse_vector": {"indices": [3], "values": [0.5]}}
+
+
+async def test_read_transcript_marks_chunk_starts(library):
+    page = await library.read_transcript(1)
+    assert page.text.startswith("⟦c0⟧") and "⟦c1⟧" in page.text and "⟦c2⟧" in page.text
+    import re
+
+    assert re.sub(r"⟦c\d+⟧", "", page.text) == EP1
+    plain = await library.read_transcript(1, mark_chunks=False)
+    assert plain.text == EP1

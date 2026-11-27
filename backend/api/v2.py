@@ -23,7 +23,7 @@ from pydantic_ai.ui.vercel_ai import VercelAIAdapter
 from sqlalchemy import select
 
 from agents import artifacts
-from agents.chat import USAGE_LIMITS, ChatDeps, build_chat_agent, chat_model_name
+from agents.chat import USAGE_LIMITS, ChatDeps, build_chat_agent
 from api.safeguards import MAX_MESSAGE_CHARS
 from db.conversation_store import PostgresConversationStore
 from db.models import Episode
@@ -79,22 +79,26 @@ def last_user_text(messages: list) -> str:
     return ""
 
 
-def record_cost(model: str):
-    """Write the run's usage to llm_usage, which the daily spend cap reads."""
-    from search.claude_llm import record_usage
+def record_cost(result) -> None:
+    """Write the run's usage to llm_usage, which the daily spend cap reads. Priced by the model
+    that actually answered; test and scripted models aren't logged."""
+    from pydantic_ai.messages import ModelResponse
 
-    def on_complete(result) -> None:
-        usage = result.usage()
-        cache_read, cache_write = usage.cache_read_tokens or 0, usage.cache_write_tokens or 0
-        # Pydantic AI counts cached tokens inside input_tokens; the cost table prices them apart.
-        record_usage(model.split(":")[-1], "chat_agent", SimpleNamespace(
-            input_tokens=max(0, (usage.input_tokens or 0) - cache_read - cache_write),
-            output_tokens=usage.output_tokens or 0,
-            cache_creation_input_tokens=cache_write,
-            cache_read_input_tokens=cache_read,
-        ))
+    from search.claude_llm import PRICING, record_usage
 
-    return on_complete
+    model = next((m.model_name for m in reversed(result.new_messages())
+                  if isinstance(m, ModelResponse) and m.model_name), "")
+    if model not in PRICING:
+        return
+    usage = result.usage()
+    cache_read, cache_write = usage.cache_read_tokens or 0, usage.cache_write_tokens or 0
+    # Pydantic AI counts cached tokens inside input_tokens; the cost table prices them apart.
+    record_usage(model, "chat_agent", SimpleNamespace(
+        input_tokens=max(0, (usage.input_tokens or 0) - cache_read - cache_write),
+        output_tokens=usage.output_tokens or 0,
+        cache_creation_input_tokens=cache_write,
+        cache_read_input_tokens=cache_read,
+    ))
 
 
 @router.post("/chat")
@@ -125,8 +129,8 @@ async def chat(request: Request) -> Response:
     from api import controller
 
     deps = ChatDeps(library=s.library, sessions=s.sessions, conversation_id=conversation_id, pinned=pinned,
-                    notion=controller.notion_service, email=email_service(), email_to=email_to)
-    model = chat_model_name()
+                    notion=controller.notion_service, email=email_service(), email_to=email_to,
+                    scope=caller_scope(request))
     return await VercelAIAdapter.dispatch_request(
         request,
         agent=s.agent,
@@ -137,7 +141,7 @@ async def chat(request: Request) -> Response:
         manage_message_history="server",
         conversation_id=conversation_id,
         usage_limits=USAGE_LIMITS,
-        on_complete=record_cost(model),
+        on_complete=record_cost,
     )
 
 
@@ -217,3 +221,70 @@ async def passage(episode_id: int, chunk_index: int) -> Response:
     return JSONResponse({"episode_id": episode_id, "chunk_index": chunk_index, "title": info.title,
                          "show": info.show, "published_on": info.published_on.isoformat() if info.published_on
                          else None, "source_url": info.source_url, "text": found.text})
+
+
+# --- research runs ---------------------------------------------------------------------------
+
+RESEARCH_STREAM_SECONDS = 30 * 60
+
+
+async def _owned_run(run_id: str, request: Request):
+    from db.models import ResearchRun
+
+    async with services().sessions() as session:
+        run = await session.get(ResearchRun, run_id)
+    return run if run is not None and run.scope == caller_scope(request) else None
+
+
+@router.get("/research/{run_id}/events")
+async def research_events(run_id: str, request: Request, after: int = 0) -> Response:
+    """Server-sent events with the run's progress. Replays from `after` (or Last-Event-ID), so a
+    dropped connection resumes where it left off."""
+    import asyncio
+    import json
+    import time
+
+    from fastapi.responses import StreamingResponse
+
+    from db.models import ResearchRun, RunEvent
+
+    if await _owned_run(run_id, request) is None:
+        return JSONResponse({"error": "Research run not found"}, status_code=404)
+    last = int(request.headers.get("last-event-id") or after or 0)
+
+    async def stream():
+        nonlocal last
+        deadline = time.monotonic() + RESEARCH_STREAM_SECONDS
+        while time.monotonic() < deadline and not await request.is_disconnected():
+            async with services().sessions() as session:
+                rows = (await session.execute(
+                    select(RunEvent.id, RunEvent.kind, RunEvent.payload)
+                    .where(RunEvent.run_id == run_id, RunEvent.id > last).order_by(RunEvent.id))).all()
+            for event_id, kind, payload in rows:
+                last = event_id
+                yield f"id: {event_id}\nevent: {kind}\ndata: {json.dumps(payload)}\n\n"
+                if kind in ("done", "failed"):
+                    return
+            if not rows:
+                async with services().sessions() as session:
+                    status = await session.scalar(select(ResearchRun.status).where(ResearchRun.id == run_id))
+                if status != "running":  # finished, and the client already has every event
+                    return
+                yield ": keep-alive\n\n"
+            await asyncio.sleep(1)
+
+    return StreamingResponse(stream(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@router.post("/research/{run_id}/cancel")
+async def cancel_research(run_id: str, request: Request) -> Response:
+    from workflows.client import cancel_research as cancel
+
+    run = await _owned_run(run_id, request)
+    if run is None:
+        return JSONResponse({"error": "Research run not found"}, status_code=404)
+    if run.status != "running":
+        return JSONResponse({"status": run.status})
+    await cancel(run_id)
+    return JSONResponse({"status": "cancelling"})
