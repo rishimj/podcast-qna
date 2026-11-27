@@ -100,32 +100,32 @@ class EpisodeMetadata(Base):
 
 
 class Conversation(Base):
+    """A Pydantic AI `ConversationRecord`, stored whole in `record` with its lookup fields beside it.
+
+    Written only through `db.conversation_store.PostgresConversationStore`.
+    """
+
     __tablename__ = "conversations"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    scope: Mapped[str | None] = mapped_column(String(128), index=True)
     title: Mapped[str | None] = mapped_column(Text)
-    client_key: Mapped[str | None] = mapped_column(String(128), index=True)
+    head_id: Mapped[str | None] = mapped_column(String(64))
+    revision: Mapped[str] = mapped_column(String(64))
+    record: Mapped[dict[str, Any]]
     created_at: Mapped[datetime] = _created()
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
-    )
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
 
 
-class Message(Base):
-    """One agent run's new messages, serialized with Pydantic AI's ModelMessagesTypeAdapter."""
+class ConversationEntry(Base):
+    """One message in a conversation log. Entries can be shared between a conversation and its forks."""
 
-    __tablename__ = "messages"
+    __tablename__ = "conversation_entries"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    conversation_id: Mapped[str] = mapped_column(
-        ForeignKey("conversations.id", ondelete="CASCADE")
-    )
-    seq: Mapped[int] = mapped_column(Integer)
-    run_id: Mapped[str | None] = mapped_column(String(64))
-    messages: Mapped[list[Any]]
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    parent_id: Mapped[str | None] = mapped_column(String(64), index=True)
+    entry: Mapped[dict[str, Any]]
     created_at: Mapped[datetime] = _created()
-
-    __table_args__ = (UniqueConstraint("conversation_id", "seq"),)
 
 
 # --- Artifacts -----------------------------------------------------------------------------
@@ -135,9 +135,9 @@ class Artifact(Base):
     __tablename__ = "artifacts"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    conversation_id: Mapped[str] = mapped_column(
-        ForeignKey("conversations.id", ondelete="CASCADE"), index=True
-    )
+    # No foreign key: artifacts are written during a run, before the conversation store saves
+    # the conversation's first turn.
+    conversation_id: Mapped[str] = mapped_column(String(64), index=True)
     kind: Mapped[str] = mapped_column(String(32))
     title: Mapped[str] = mapped_column(Text)
     current_version: Mapped[int] = mapped_column(Integer, default=1)
@@ -169,9 +169,7 @@ class ResearchRun(Base):
     __tablename__ = "research_runs"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)  # Temporal workflow id
-    conversation_id: Mapped[str] = mapped_column(
-        ForeignKey("conversations.id", ondelete="CASCADE"), index=True
-    )
+    conversation_id: Mapped[str] = mapped_column(String(64), index=True)  # no FK, as for artifacts
     question: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(16), default="running")
     cost_usd: Mapped[float] = mapped_column(Float, default=0.0)

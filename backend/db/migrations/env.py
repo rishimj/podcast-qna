@@ -1,4 +1,4 @@
-"""Alembic environment. The database URL comes from DATABASE_URL (see db/session.py)."""
+"""Alembic environment. The database URL comes from PODCAST_DATABASE_URL (see db/session.py)."""
 
 from logging.config import fileConfig
 

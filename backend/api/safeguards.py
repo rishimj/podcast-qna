@@ -39,7 +39,7 @@ logger = logging.getLogger(__name__)
 
 # Endpoints that call Claude. The email endpoint also sends mail, so it has
 # its own, tighter caps on top of the model caps.
-MODEL_PATHS = frozenset({"/api/chat", "/api/summary/generate", "/api/summary/email",
+MODEL_PATHS = frozenset({"/api/chat", "/api/v2/chat", "/api/summary/generate", "/api/summary/email",
                          "/api/notion/summary"})
 EMAIL_PATHS = frozenset({"/api/summary/email"})
 # Endpoints that write pages into the site owner's Notion workspace.

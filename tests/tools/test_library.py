@@ -75,3 +75,10 @@ async def test_list_and_info(library):
     assert [e.episode_id for e in everything.episodes] == [2, 1]  # newest first
     info = await library.get_episode_info(1)
     assert info.chunk_count >= 3 and not info.has_summary and info.metadata is None
+
+
+def test_stopword_only_queries_skip_the_empty_sparse_vector():
+    from search.podcast_semantic_search_complete import sparse_arg
+
+    assert sparse_arg({"indices": [], "values": []}) == {}
+    assert sparse_arg({"indices": [3], "values": [0.5]}) == {"sparse_vector": {"indices": [3], "values": [0.5]}}

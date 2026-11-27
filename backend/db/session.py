@@ -1,6 +1,7 @@
 """Async engine and session factory.
 
-DATABASE_URL uses the asyncpg driver, for example
+PODCAST_DATABASE_URL uses the asyncpg driver (named so it can't collide with the unused
+DATABASE_URL placeholder in config.env), for example
 postgresql+asyncpg://podcast:podcast-dev@127.0.0.1:5433/podcast
 """
 
@@ -17,7 +18,7 @@ DEFAULT_DATABASE_URL = "postgresql+asyncpg://podcast:podcast-dev@127.0.0.1:5433/
 
 
 def database_url() -> str:
-    return os.getenv("DATABASE_URL", DEFAULT_DATABASE_URL)
+    return os.getenv("PODCAST_DATABASE_URL", DEFAULT_DATABASE_URL)
 
 
 def sync_database_url(url: str | None = None) -> str:
