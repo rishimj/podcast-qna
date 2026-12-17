@@ -12,13 +12,14 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import date
+from datetime import date, timedelta
 from functools import lru_cache
 
 from pydantic import BaseModel
 from pydantic_ai import Agent, FunctionToolset, ModelRetry, RunContext
 from pydantic_ai.durable_exec.temporal import TemporalDurability
 from pydantic_ai.models.anthropic import AnthropicModelSettings
+from temporalio.workflow import ActivityConfig
 
 from agents.research.models import EpisodeFindings, Grade, ResearchPlan, ResearchReport
 
@@ -146,6 +147,17 @@ claim is supported by the findings, nothing added) and disagreements (where gues
 report says so; 5 if they don't differ). Give concrete fixes in feedback, or 'none'."""
 
 
+def _durable(model_minutes: int) -> TemporalDurability:
+    """Durability with a time limit sized to the role. Pydantic AI's default is 60 seconds per
+    activity, and a model request that writes a whole report takes longer: it was cut off and
+    retried until one attempt happened to finish in time. Tool calls (the sandbox: 60 s plus
+    container start) get three minutes."""
+    return TemporalDurability(
+        activity_config=ActivityConfig(start_to_close_timeout=timedelta(minutes=3)),
+        model_activity_config=ActivityConfig(start_to_close_timeout=timedelta(minutes=model_minutes)),
+    )
+
+
 def _settings(effort: str) -> AnthropicModelSettings:
     return AnthropicModelSettings(max_tokens=16_000, anthropic_effort=effort,
                                   anthropic_cache_instructions=True, anthropic_cache_tool_definitions=True)
@@ -159,15 +171,15 @@ def build_agents(lead_model=None, reader_model=None, grader_model=None, writer_m
     return {
         "planner": Agent(lead, name="research_planner", deps_type=ResearchDeps, output_type=ResearchPlan,
                          instructions=PLANNER_INSTRUCTIONS, toolsets=[catalog], model_settings=_settings("medium"),
-                         capabilities=[TemporalDurability()], retries=2),
+                         capabilities=[_durable(5)], retries=2),
         "reader": Agent(reader, name="episode_reader", deps_type=ResearchDeps, output_type=EpisodeFindings,
                         instructions=READER_INSTRUCTIONS, toolsets=[reading], model_settings=_settings("low"),
-                        capabilities=[TemporalDurability()], retries=2),
+                        capabilities=[_durable(5)], retries=2),
         "writer": Agent(writer, name="research_writer", deps_type=ResearchDeps, output_type=ResearchReport,
                         instructions=WRITER_INSTRUCTIONS, toolsets=[analysis], model_settings=_settings("medium"),
-                        capabilities=[TemporalDurability()], retries=2),
+                        capabilities=[_durable(10)], retries=2),
         "grader": Agent(grader, name="report_grader", output_type=Grade, instructions=GRADER_INSTRUCTIONS,
-                        model_settings=_settings("low"), capabilities=[TemporalDurability()], retries=2),
+                        model_settings=_settings("low"), capabilities=[_durable(5)], retries=2),
     }
 
 

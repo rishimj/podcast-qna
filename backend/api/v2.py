@@ -90,7 +90,7 @@ def record_cost(result) -> None:
                   if isinstance(m, ModelResponse) and m.model_name), "")
     if model not in PRICING:
         return
-    usage = result.usage()
+    usage = result.usage
     cache_read, cache_write = usage.cache_read_tokens or 0, usage.cache_write_tokens or 0
     # Pydantic AI counts cached tokens inside input_tokens; the cost table prices them apart.
     record_usage(model, "chat_agent", SimpleNamespace(

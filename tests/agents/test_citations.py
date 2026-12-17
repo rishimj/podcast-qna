@@ -46,3 +46,17 @@ async def test_find_problems_reports_missing_chunks_and_bad_quotes():
     answer = parse_answer('"Evals are the unit tests" [[e1:c2]] "made up words" [[e1:c2]] see [[e9:c9]]')
     problems = await find_problems(answer, lookup)
     assert problems == ["[[e9:c9]] does not exist", '"made up words" is not in [[e1:c2]]']
+
+
+async def test_repair_unquotes_misquotes_and_drops_missing_markers():
+    from agents.citations import check, repair
+
+    async def lookup(episode_id, chunk_index):
+        return SOURCE if (episode_id, chunk_index) == (1, 2) else None
+
+    text = ('Good: "Evals are the unit tests" [[e1:c2]]. Bad: “the evals look great” [[e1:c2]]. '
+            'Gone [[e9:c9]].')
+    result = await check(parse_answer(text), lookup)
+    fixed = repair(text, result)
+    assert fixed == 'Good: "Evals are the unit tests" [[e1:c2]]. Bad: the evals look great [[e1:c2]]. Gone .'
+    assert (await check(parse_answer(fixed), lookup)).problems == []

@@ -69,7 +69,7 @@ class ResearchWorkflow(PydanticAIWorkflow):
     def _count(self, agent: Agent, result) -> None:
         key = f"{agent.name}|{agent.model if isinstance(agent.model, str) else agent.model.model_name}"
         self.usage.setdefault(key, RunUsage())
-        self.usage[key] = self.usage[key] + result.usage()
+        self.usage[key] = self.usage[key] + result.usage
 
     async def _emit(self, run_id: str, key: str, kind: str, payload: dict) -> None:
         await workflow.execute_activity(acts.emit_event, acts.EventIn(
@@ -169,24 +169,35 @@ class ResearchWorkflow(PydanticAIWorkflow):
             fixes = "\n".join(f"- {p}" for p in problems) or "- none"
             written = await _AGENTS["writer"].run(
                 f"Revise the report.\nCitation problems (quote exactly from the findings or paraphrase "
-                f"without quotation marks):\n{fixes}\nGrader feedback: {grade.feedback}",
+                f"without quotation marks):\n{fixes}\nGrader feedback: {grade.feedback}\n"
+                "Text inside quotation marks must be copied character for character from a finding's quote; "
+                "never shorten or reword it. If you change wording, drop the quotation marks.",
                 message_history=written.all_messages(), deps=deps, usage_limits=WRITER_LIMITS)
             self._count(_AGENTS["writer"], written)
             report = written.output
 
-        # 4. Save
+        # 4. Repair what revisions didn't fix, in code: unverified quotes become paraphrases.
+        repaired: list[str] = []
+        if problems:
+            fixed = await workflow.execute_activity(acts.repair_report, report, **SLOW)
+            report, repaired = fixed.report, fixed.repaired
+            problems = await workflow.execute_activity(acts.verify_report, report, **SLOW)
+            await self._emit(run_id, "repaired", "repaired", {"unquoted": repaired, "remaining": problems})
+
+        # 5. Save
         artifact_ids = await workflow.execute_activity(acts.save_artifacts, acts.SaveArtifactsIn(
             conversation_id=conversation_id, run_id=run_id, report=report), **QUICK)
         cost = await self._record_costs()
         await self._emit(run_id, "done", "done", {
             "report_artifact_id": artifact_ids[0], "table_artifact_ids": artifact_ids[1:],
             "title": report.title, "revisions": revisions, "unresolved_problems": problems[:10],
+            "repaired_quotes": repaired[:10],
             "cost_usd": round(cost, 4)})
         await workflow.execute_activity(acts.finish_run, acts.FinishIn(
             run_id=run_id, status="completed", cost_usd=cost), **QUICK)
         return ResearchResult(run_id=run_id, status="completed", report_artifact_id=artifact_ids[0],
                               table_artifact_ids=artifact_ids[1:], episodes_read=len(usable),
-                              revisions=revisions, problems=problems, cost_usd=cost)
+                              revisions=revisions, problems=problems, repaired=repaired, cost_usd=cost)
 
     async def _record_costs(self) -> float:
         total = 0.0

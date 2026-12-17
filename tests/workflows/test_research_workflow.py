@@ -162,3 +162,40 @@ async def test_worker_restart_resumes_without_repeating_model_calls(temporal_cli
 
     assert result.status == "completed"
     assert planner_calls == [1]  # planned once, before the crash; replay reused it
+
+
+async def test_misquotes_left_after_last_revision_are_unquoted(temporal_client, library, pg_sessions,
+                                                                monkeypatch, tmp_path):
+    from temporalio.worker import UnsandboxedWorkflowRunner, Worker
+
+    from sandbox import runner
+    from workflows import research
+
+    monkeypatch.setattr(research_agents, "runtime", lambda: library)
+    monkeypatch.setattr(acts, "get_sessionmaker", lambda: pg_sessions)
+    monkeypatch.setattr(runner, "WORKSPACES", tmp_path)
+    monkeypatch.setattr(acts, "CATALOG", tmp_path / "_catalog")
+
+    def stubborn_writer(messages, info):  # misquotes on every draft
+        return output(info, title="Evals", summary='One guest says "Evals are the integration tests" [[e1:c1]].',
+                      body_markdown="Only episode 1 discusses evals [[e1:c1]].")
+
+    workflow_class = research.configure(research_agents.build_agents(
+        FunctionModel(planner_model), FunctionModel(reader_model), FunctionModel(grader_model),
+        writer_model=FunctionModel(stubborn_writer)))
+    run_id, queue = f"test-{uuid.uuid4().hex[:8]}", f"research-test-{uuid.uuid4().hex[:6]}"
+    async with pg_sessions.begin() as s:
+        s.add(ResearchRun(id=run_id, conversation_id="conv-s", question="q"))
+    async with Worker(temporal_client, task_queue=queue, workflows=[workflow_class], activities=acts.ALL,
+                      workflow_runner=UnsandboxedWorkflowRunner()):
+        result = await temporal_client.execute_workflow(
+            "ResearchWorkflow", ResearchRequest(run_id=run_id, conversation_id="conv-s", question="q"),
+            id=run_id, task_queue=queue, result_type=research.ResearchResult)
+
+    assert result.status == "completed" and result.revisions == 2
+    assert result.problems == [] and result.repaired == ['"Evals are the integration tests" is not in [[e1:c1]]']
+    async with pg_sessions() as s:
+        saved = await s.scalar(select(ArtifactVersion.content).where(
+            ArtifactVersion.artifact_id == result.report_artifact_id))
+    assert "One guest says Evals are the integration tests [[e1:c1]]" in saved["markdown"]
+    assert '"Evals are the integration tests"' not in saved["markdown"]

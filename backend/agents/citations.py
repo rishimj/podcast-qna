@@ -83,15 +83,46 @@ def quote_in(quote: str, source: str) -> bool:
 PassageLookup = Callable[[int, int], Awaitable[str | None]]
 
 
-async def find_problems(answer: CitedAnswer, lookup: PassageLookup) -> list[str]:
-    problems = []
+class CheckResult(BaseModel):
+    missing: list[Citation]  # markers pointing at chunks that don't exist
+    misquotes: list[Quote]  # quoted text that isn't in the cited passage
+
+    @property
+    def problems(self) -> list[str]:
+        return ([f"[[e{c.episode_id}:c{c.chunk_index}]] does not exist" for c in self.missing]
+                + [f'"{q.text}" is not in [[e{q.episode_id}:c{q.chunk_index}]]' for q in self.misquotes])
+
+
+async def check(answer: CitedAnswer, lookup: PassageLookup) -> CheckResult:
     passages: dict[tuple[int, int], str | None] = {}
+    missing = []
     for c in answer.citations:
         passages[(c.episode_id, c.chunk_index)] = await lookup(c.episode_id, c.chunk_index)
         if passages[(c.episode_id, c.chunk_index)] is None:
-            problems.append(f"[[e{c.episode_id}:c{c.chunk_index}]] does not exist")
-    for q in answer.quotes:
-        source = passages.get((q.episode_id, q.chunk_index))
-        if source is not None and not quote_in(q.text, source):
-            problems.append(f'"{q.text}" is not in [[e{q.episode_id}:c{q.chunk_index}]]')
-    return problems
+            missing.append(c)
+    misquotes = [q for q in answer.quotes
+                 if (source := passages.get((q.episode_id, q.chunk_index))) is not None
+                 and not quote_in(q.text, source)]
+    return CheckResult(missing=missing, misquotes=misquotes)
+
+
+async def find_problems(answer: CitedAnswer, lookup: PassageLookup) -> list[str]:
+    return (await check(answer, lookup)).problems
+
+
+def repair(text: str, result: CheckResult) -> str:
+    """Make text pass the check without a model call: a misquote loses its quotation marks (it
+    becomes a paraphrase, still cited), and a marker for a chunk that doesn't exist is removed.
+    Used after the last allowed revision, so nothing in quotation marks is ever unverified."""
+    bad = {(q.text, q.episode_id, q.chunk_index) for q in result.misquotes}
+
+    def unquote(match: re.Match) -> str:
+        first = MARKER.search(match[2])
+        if (match[1].strip(), int(first[1]), int(first[2])) not in bad:
+            return match[0]
+        # match[0] is: open quote, the quoted text (group 1), close quote, then the markers.
+        return match[1] + match[0][len(match[1]) + 2:]
+
+    text = QUOTED.sub(unquote, text)
+    gone = {(c.episode_id, c.chunk_index) for c in result.missing}
+    return MARKER.sub(lambda m: "" if (int(m[1]), int(m[2])) in gone else m[0], text)

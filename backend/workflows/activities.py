@@ -99,6 +99,27 @@ async def verify_report(report: ResearchReport) -> list[str]:
     return await find_problems(parse_answer(text_to_check), lambda e, c: passage(library, e, c))
 
 
+class Repaired(BaseModel):
+    report: ResearchReport
+    repaired: list[str]
+
+
+@activity.defn
+async def repair_report(report: ResearchReport) -> Repaired:
+    """After the last revision: unquote any misquote and drop markers to missing chunks, in code,
+    so the saved report never has unverified text in quotation marks."""
+    from agents.chat import passage
+    from agents.citations import check, parse_answer, repair
+    from agents.research.agents import runtime
+
+    library = runtime()
+    result = await check(parse_answer("\n\n".join([report.summary, report.body_markdown])),
+                         lambda e, c: passage(library, e, c))
+    fixed = report.model_copy(update={"summary": repair(report.summary, result),
+                                      "body_markdown": repair(report.body_markdown, result)})
+    return Repaired(report=fixed, repaired=result.problems)
+
+
 class SaveArtifactsIn(BaseModel):
     conversation_id: str
     run_id: str
@@ -162,4 +183,4 @@ async def finish_run(request: FinishIn) -> None:
 
 
 ALL = [emit_event, export_catalog, episode_titles, load_findings, save_findings, verify_report,
-       save_artifacts, record_usage, finish_run]
+       repair_report, save_artifacts, record_usage, finish_run]

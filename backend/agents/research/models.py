@@ -87,4 +87,5 @@ class ResearchResult(BaseModel):
     episodes_read: int = 0
     revisions: int = 0
     problems: list[str] = Field(default_factory=list)
+    repaired: list[str] = Field(default_factory=list, description="Misquotes unquoted in code after revisions")
     cost_usd: float = 0.0
