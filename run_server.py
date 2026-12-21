@@ -22,4 +22,4 @@ if __name__ == '__main__':
     print("🚀 Starting Podcast RAG API Server (FastAPI)\n")
     # Localhost only: the API has no auth and can send email and spend Claude
     # credits. Interactive API docs are served at http://127.0.0.1:3000/docs.
-    uvicorn.run(app, host='127.0.0.1', port=3000)
+    uvicorn.run(app, host='127.0.0.1', port=int(os.getenv('API_PORT', '3000')))

@@ -192,3 +192,8 @@ docs/
 
 # Public benchmark datasets (downloaded by eval/benchmarks/download.sh)
 data/benchmarks/
+
+.venv/
+
+# Agent sandbox workspaces
+data/workspaces/

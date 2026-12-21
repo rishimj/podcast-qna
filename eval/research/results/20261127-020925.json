@@ -1,0 +1,51 @@
+[
+ {
+  "case": "evals",
+  "output": {
+   "status": "completed",
+   "planned": [
+    64,
+    49,
+    2,
+    33,
+    52,
+    35,
+    60,
+    29,
+    66,
+    48,
+    50,
+    14,
+    1,
+    32
+   ],
+   "cited": [
+    2,
+    14,
+    29,
+    32,
+    33,
+    35,
+    48,
+    49,
+    50,
+    52,
+    64,
+    66
+   ],
+   "problems": [],
+   "cost_usd": 1.043699,
+   "duration_s": 1115.9
+  },
+  "scores": {
+   "plan_recall": 1.0,
+   "cited_recall": 1.0,
+   "cost_usd": 1.043699
+  },
+  "assertions": {
+   "completed": true,
+   "Citations": true,
+   "under_cost_cap": true
+  }
+ }
+]

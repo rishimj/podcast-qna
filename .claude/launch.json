@@ -20,6 +20,66 @@
         "run_server.py"
       ],
       "port": 3000
+    },
+    {
+      "name": "api-v2",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "API_PORT=3010",
+        "PYDANTIC_AI_NO_BANNER=1",
+        "CHAT_MODEL=test",
+        ".venv/bin/python",
+        "run_server.py"
+      ],
+      "port": 3010
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "API_PROXY=http://127.0.0.1:3010",
+        "npm",
+        "--prefix",
+        "web",
+        "run",
+        "dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "api-scripted",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "API_PORT=3011",
+        "PYDANTIC_AI_NO_BANNER=1",
+        ".venv/bin/python",
+        "scripts/dev_scripted_api.py"
+      ],
+      "port": 3011
+    },
+    {
+      "name": "web-scripted",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "API_PROXY=http://127.0.0.1:3011",
+        "npm",
+        "--prefix",
+        "web",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5174"
+      ],
+      "port": 5174
+    },
+    {
+      "name": "research-worker",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd backend && PYDANTIC_AI_NO_BANNER=1 ../.venv/bin/python -m workflows.worker"
+      ]
     }
   ]
 }

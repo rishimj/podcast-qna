@@ -30,6 +30,9 @@ MODELS_WITHOUT_EFFORT = {"claude-haiku-4-5"}
 # USD per million tokens (input, output). Cache writes bill at 1.25x the input
 # rate and cache reads at 0.1x.
 PRICING = {
+    "claude-opus-5-5": (4.00, 20.00),
+    "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-haiku-5-5": (0.10, 0.50),  # prompts up to 100K tokens; agents stay under that
     "claude-sonnet-5": (2.00, 10.00),
     "claude-sonnet-4-6": (3.00, 15.00),
     "claude-haiku-4-5": (1.00, 5.00),

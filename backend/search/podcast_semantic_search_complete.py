@@ -49,6 +49,12 @@ MATCH_SCORE_SHIFT = 3.0
 MATCH_SCORE_TEMPERATURE = 2.0
 
 
+def sparse_arg(sparse: dict) -> dict:
+    """Pinecone rejects an empty sparse vector, which BM25 returns for stopword-only queries
+    such as "a" or "the"; search those on the dense vector alone."""
+    return {"sparse_vector": sparse} if sparse.get("indices") else {}
+
+
 def rerank_to_match_score(score: float) -> float:
     """Map a reranker probability to a 0-1 match score for display."""
     p = min(max(score, 1e-6), 1 - 1e-6)
@@ -416,9 +422,9 @@ class PodcastTwoTierSearch:
         # Stage 1: Hybrid retrieval
         results = self.pinecone_index.query(
             vector=scaled_dense,
-            sparse_vector=scaled_sparse,
             top_k=settings["retrieval_top_k"],
             include_metadata=True,
+            **sparse_arg(scaled_sparse),
         )
 
         if not results.matches:
@@ -525,10 +531,10 @@ class PodcastTwoTierSearch:
 
         results = self.pinecone_index.query(
             vector=scaled_dense,
-            sparse_vector=scaled_sparse,
             top_k=top_k,
             include_metadata=True,
             filter={"podcast_id": {"$eq": podcast_id}},
+            **sparse_arg(scaled_sparse),
         )
 
         if not results.matches:

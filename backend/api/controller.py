@@ -696,6 +696,12 @@ def notion_conversation(body: NotionConversationRequest):
         logger.error("Notion conversation export error: %s", e, exc_info=True)
         return error(500, str(e))
 
+# ──────────────────────────── v2: agent chat ────────────────────
+
+from api.v2 import router as v2_router  # noqa: E402
+
+app.include_router(v2_router)
+
 # ──────────────────────────── Main ──────────────────────────────
 
 if __name__ == '__main__':

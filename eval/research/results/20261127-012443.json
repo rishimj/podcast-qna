@@ -1,0 +1,53 @@
+[
+ {
+  "case": "evals",
+  "output": {
+   "status": "completed",
+   "planned": [
+    64,
+    49,
+    2,
+    52,
+    33,
+    35,
+    29,
+    14,
+    66,
+    48,
+    50,
+    63,
+    12
+   ],
+   "cited": [
+    2,
+    12,
+    14,
+    29,
+    33,
+    35,
+    48,
+    49,
+    50,
+    52,
+    63,
+    64,
+    66
+   ],
+   "problems": [
+    "\"the evals look great\" is not in [[e66:c1]]"
+   ],
+   "cost_usd": 1.052326725,
+   "duration_s": 241.9
+  },
+  "scores": {
+   "plan_recall": 1.0,
+   "cited_recall": 1.0,
+   "cost_usd": 1.052326725
+  },
+  "assertions": {
+   "completed": true,
+   "Citations": false,
+   "under_cost_cap": true
+  }
+ }
+]
