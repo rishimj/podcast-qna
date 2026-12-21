@@ -31,11 +31,11 @@ In testing on 120 queries, the correct episode was the top result 82% of the tim
 
 ## Getting started
 
-**Requirements:** Python 3, Node.js, [Ollama](https://ollama.com), and API keys for Pinecone, Anthropic, and Spotify.
+**Requirements:** Python 3.12, Node.js, Docker, [Ollama](https://ollama.com), and API keys for Pinecone, Anthropic, and Spotify.
 
 ```bash
 # Install
-pip install -r backend/requirements.txt
+pip install -e ".[dev]"            # Python 3.12+
 cd frontend && npm install && cd ..
 
 # Configure

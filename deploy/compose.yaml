@@ -1,5 +1,6 @@
 # Local and VM services. Everything binds to 127.0.0.1 only.
 #   docker compose -f deploy/compose.yaml up -d
+# Needs deploy/.env (not committed) with POSTGRES_PASSWORD=...
 name: podcast-qna
 
 services:
@@ -8,7 +9,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: podcast
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-podcast-dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
       POSTGRES_DB: podcast
     ports:
       - "127.0.0.1:5433:5432"
@@ -31,7 +32,7 @@ services:
       SQL_HOST: postgres
       SQL_PORT: "5432"
       SQL_USER: podcast
-      SQL_PASSWORD: ${POSTGRES_PASSWORD:-podcast-dev}
+      SQL_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
     volumes:
       - ./temporal/setup.sh:/setup.sh:ro
     entrypoint: ["sh", "/setup.sh", "schema"]
@@ -46,7 +47,7 @@ services:
       DB: postgres12
       DB_PORT: "5432"
       POSTGRES_USER: podcast
-      POSTGRES_PWD: ${POSTGRES_PASSWORD:-podcast-dev}
+      POSTGRES_PWD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
       POSTGRES_SEEDS: postgres
       BIND_ON_IP: 0.0.0.0
       TEMPORAL_BROADCAST_ADDRESS: 127.0.0.1
