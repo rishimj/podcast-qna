@@ -3,11 +3,18 @@ boundaries, so it is all plain Pydantic data."""
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
 
 MAX_EPISODES = 20
+MAX_FINDINGS = 12
+
+
+def _keep_first(limit: int) -> BeforeValidator:
+    """Trim a list the model made too long. Rejecting it instead (max_length) throws away a complete
+    answer: a model asked to retry tends to return the same list, and the whole step fails."""
+    return BeforeValidator(lambda value: value[:limit] if isinstance(value, list) else value)
 
 
 class ResearchRequest(BaseModel):
@@ -19,7 +26,8 @@ class ResearchRequest(BaseModel):
 
 class ResearchPlan(BaseModel):
     approach: str = Field(description="One or two sentences on how the question will be answered")
-    episode_ids: list[int] = Field(max_length=MAX_EPISODES, description="Episodes to read, most relevant first")
+    episode_ids: Annotated[list[int], _keep_first(MAX_EPISODES)] = Field(
+        description=f"Episodes to read, most relevant first, at most {MAX_EPISODES}")
     reader_question: str = Field(description="What each reader should look for in its episode")
     needs_analysis: bool = Field(
         default=False, description="True if counting, grouping or charting across episodes is needed")
@@ -32,15 +40,18 @@ class FindingQuote(BaseModel):
 
 class Finding(BaseModel):
     point: str = Field(description="One claim the episode makes that bears on the question")
-    quotes: list[FindingQuote] = Field(default_factory=list, max_length=4)
+    quotes: Annotated[list[FindingQuote], _keep_first(4)] = Field(
+        default_factory=list, description="At most 4, strongest first")
 
 
 class EpisodeFindings(BaseModel):
     episode_id: int
     discussed: bool = Field(description="False if the episode does not address the question")
     summary: str = Field(description="Two sentences at most")
-    findings: list[Finding] = Field(default_factory=list, max_length=8)
-    topics: list[str] = Field(default_factory=list, max_length=8, description="Short topic labels")
+    findings: Annotated[list[Finding], _keep_first(MAX_FINDINGS)] = Field(
+        default_factory=list, description=f"At most {MAX_FINDINGS}, most important first")
+    topics: Annotated[list[str], _keep_first(8)] = Field(
+        default_factory=list, description="Short topic labels, at most 8")
 
 
 class ReaderOutcome(BaseModel):
@@ -63,7 +74,7 @@ class ResearchReport(BaseModel):
     body_markdown: str = Field(
         description="The full report in markdown. Cite every claim as [[e<episode_id>:c<chunk_index>]] and "
                     "put exact words in double quotes before the citation.")
-    tables: list[ReportTable] = Field(default_factory=list, max_length=3)
+    tables: Annotated[list[ReportTable], _keep_first(3)] = Field(default_factory=list, description="At most 3")
     episodes_without_coverage: list[int] = Field(
         default_factory=list, description="Episodes read that did not discuss the question")
 

@@ -128,9 +128,10 @@ needs_analysis when the question asks for counts, trends, rankings or a chart. {
 
 READER_INSTRUCTIONS = f"""\
 You read one podcast episode and report what it says about a question. Read the whole transcript
-with read_transcript (follow next_offset). Report only what the episode actually says. Quotes must
-be exact words from the transcript, each with the ⟦c..⟧ chunk mark that precedes it. If the
-episode doesn't address the question, set discussed to false. {UNTRUSTED}"""
+with read_transcript (follow next_offset); use grep_episode only to check a specific name or number
+afterwards. Report only what the episode actually says. Quotes must be exact words from the
+transcript, each with the ⟦c..⟧ chunk mark that precedes it. If the episode doesn't address the
+question, set discussed to false. {UNTRUSTED}"""
 
 WRITER_INSTRUCTIONS = f"""\
 You write a research report from episode findings that readers extracted. Answer the question
