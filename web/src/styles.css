@@ -153,9 +153,10 @@ button { font: inherit; color: inherit; }
 /* Artifact panel */
 .panel { border-left: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; min-width: 0; height: 100%; }
 .panel-tabs { flex: none; display: flex; gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--border); overflow-x: auto; }
-.tab { border: 0; background: transparent; padding: 6px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; color: var(--muted); }
+.tab { flex: none; max-width: 200px; overflow: hidden; text-overflow: ellipsis; border: 0; background: transparent; padding: 6px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; color: var(--muted); }
 .tab-on { background: var(--surface-2); color: var(--text); }
-.panel-close { margin-left: auto; }
+/* Stays reachable however many tabs there are; on a phone the panel covers the whole screen. */
+.panel-close { margin-left: auto; flex: none; position: sticky; right: 0; background: var(--surface); }
 .panel-body { flex: 1; min-height: 0; padding: 16px 20px; overflow-y: auto; }
 .panel-toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
 .panel-title { font-size: 18px; font-weight: 600; margin: 0; flex: 1; }
