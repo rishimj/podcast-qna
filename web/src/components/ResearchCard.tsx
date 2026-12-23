@@ -91,7 +91,7 @@ export function ResearchCard({ runId, question, onOpenArtifact }: {
           Check {g.revision + 1}: coverage {g.coverage}/5, faithfulness {g.faithfulness}/5,
           disagreements {g.disagreements}/5
           {g.citation_problems.length > 0 && `, ${g.citation_problems.length} citation problem(s)`}
-          {g.passed ? " · passed" : " · revising"}
+          {g.passed ? " · passed" : state.done && g === state.grades.at(-1) ? " · saved as is" : " · revising"}
         </p>
       ))}
       {state.done && (

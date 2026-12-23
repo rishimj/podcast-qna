@@ -10,6 +10,18 @@ jobs:
   backend:
     name: Backend (compile + unit tests)
     runs-on: ubuntu-latest
+    services:
+      # For the Postgres-backed tests (store, tools, agents). Trust auth: a throwaway CI database.
+      postgres:
+        image: postgres:16.6
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: podcast_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      PODCAST_TEST_DATABASE_URL: postgresql+asyncpg://postgres@127.0.0.1:5432/podcast_test
     steps:
       - uses: actions/checkout@v4
 
@@ -17,14 +29,15 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: backend/requirements.txt
+          cache-dependency-path: pyproject.toml
 
       - name: Install dependencies
-        run: pip install -r backend/requirements.txt pytest httpx
+        run: pip install -e ".[dev]"
 
       - name: Compile every Python file
-        run: python -m compileall -q -x 'node_modules|frontend' .
+        run: python -m compileall -q -x 'node_modules|frontend|web|\.venv' .
 
+      # Temporal and Docker-sandbox tests skip themselves here; they need those services.
       - name: Unit tests
         run: python -m pytest tests -q
 
@@ -46,4 +59,23 @@ jobs:
       - run: npm ci
 
       # Actions sets CI=true, so lint warnings fail the build here.
+      - run: npm run build
+
+  web:
+    name: Web app (type-check + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
       - run: npm run build

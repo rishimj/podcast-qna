@@ -43,10 +43,12 @@ button { font: inherit; color: inherit; }
 .error-text { color: var(--bad); font-size: 14px; }
 
 /* Layout: sidebar | chat | panel */
-.app { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: 100%; }
+/* One row pinned to the viewport: each column scrolls inside itself. An auto row would grow with a
+   long answer and scroll the header and composer off screen. */
+.app { display: grid; grid-template-columns: 260px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; overflow: hidden; }
 .app.with-panel { grid-template-columns: 260px minmax(0, 1fr) minmax(320px, 42%); }
 .sidebar { background: var(--surface-2); border-right: 1px solid var(--border); padding: 14px; overflow-y: auto; }
-.main { display: flex; flex-direction: column; min-width: 0; height: 100%; }
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; }
 .topbar { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--border); }
 .brand { font-weight: 600; flex: 1; }
 .menu { display: none; }
@@ -94,8 +96,8 @@ button { font: inherit; color: inherit; }
 
 /* Agent trace */
 .tool { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: var(--muted); padding: 2px 0; }
-.tool-name { color: var(--text); }
-.tool-arg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 420px; }
+.tool-name { color: var(--text); flex: none; }
+.tool-arg { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 420px; }
 .tool-note { color: var(--bad); }
 .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; align-self: center; }
 .dot-ok { background: var(--ok); }
@@ -150,11 +152,12 @@ button { font: inherit; color: inherit; }
 
 /* Artifact panel */
 .panel { border-left: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; min-width: 0; height: 100%; }
-.panel-tabs { display: flex; gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--border); overflow-x: auto; }
-.tab { border: 0; background: transparent; padding: 6px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; color: var(--muted); }
+.panel-tabs { flex: none; display: flex; gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tab { flex: none; max-width: 200px; overflow: hidden; text-overflow: ellipsis; border: 0; background: transparent; padding: 6px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; color: var(--muted); }
 .tab-on { background: var(--surface-2); color: var(--text); }
-.panel-close { margin-left: auto; }
-.panel-body { padding: 16px 20px; overflow-y: auto; }
+/* Stays reachable however many tabs there are; on a phone the panel covers the whole screen. */
+.panel-close { margin-left: auto; flex: none; position: sticky; right: 0; background: var(--surface); }
+.panel-body { flex: 1; min-height: 0; padding: 16px 20px; overflow-y: auto; }
 .panel-toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
 .panel-title { font-size: 18px; font-weight: 600; margin: 0; flex: 1; }
 .select { padding: 5px 8px; }
