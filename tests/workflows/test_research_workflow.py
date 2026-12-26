@@ -199,3 +199,46 @@ async def test_misquotes_left_after_last_revision_are_unquoted(temporal_client, 
             ArtifactVersion.artifact_id == result.report_artifact_id))
     assert "One guest says Evals are the integration tests [[e1:c1]]" in saved["markdown"]
     assert '"Evals are the integration tests"' not in saved["markdown"]
+
+
+async def test_writer_is_told_which_episodes_could_not_be_read(temporal_client, library, pg_sessions,
+                                                               monkeypatch, tmp_path):
+    from temporalio.worker import UnsandboxedWorkflowRunner, Worker
+
+    from sandbox import runner
+    from workflows import research
+
+    monkeypatch.setattr(research_agents, "runtime", lambda: library)
+    monkeypatch.setattr(acts, "get_sessionmaker", lambda: pg_sessions)
+    monkeypatch.setattr(runner, "WORKSPACES", tmp_path)
+    monkeypatch.setattr(acts, "CATALOG", tmp_path / "_catalog")
+    prompts = []
+
+    def reader(messages, info):
+        if "Episode 2:" in messages[0].parts[-1].content:  # never satisfies the schema
+            return output(info, episode_id=2, summary="no 'discussed' field")
+        return reader_model(messages, info)
+
+    def writer(messages, info):
+        prompts.append(messages[0].parts[-1].content)
+        return output(info, title="Evals", summary="Episode 1 covers evals [[e1:c1]].", body_markdown="See above.")
+
+    workflow_class = research.configure(research_agents.build_agents(
+        FunctionModel(planner_model), FunctionModel(reader), FunctionModel(grader_model),
+        writer_model=FunctionModel(writer)))
+    run_id, queue = f"test-{uuid.uuid4().hex[:8]}", f"research-test-{uuid.uuid4().hex[:6]}"
+    async with pg_sessions.begin() as s:
+        s.add(ResearchRun(id=run_id, conversation_id="conv-m", question="q"))
+    async with Worker(temporal_client, task_queue=queue, workflows=[workflow_class], activities=acts.ALL,
+                      workflow_runner=UnsandboxedWorkflowRunner()):
+        result = await temporal_client.execute_workflow(
+            "ResearchWorkflow", ResearchRequest(run_id=run_id, conversation_id="conv-m", question="q"),
+            id=run_id, task_queue=queue, result_type=research.ResearchResult)
+
+    assert result.status == "completed" and result.episodes_read == 1
+    assert "could NOT be read" in prompts[0] and "[e2] Other topic" in prompts[0]
+    async with pg_sessions() as s:
+        events = (await s.scalars(select(RunEvent.payload).where(
+            RunEvent.run_id == run_id, RunEvent.kind == "reader"))).all()
+    failed = [e for e in events if e["status"] == "failed"]
+    assert [e["episode_id"] for e in failed] == [2] and failed[0]["error"]

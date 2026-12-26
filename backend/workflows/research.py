@@ -39,7 +39,8 @@ QUICK = {"start_to_close_timeout": timedelta(seconds=30)}
 SLOW = {"start_to_close_timeout": timedelta(minutes=5)}
 
 PLANNER_LIMITS = UsageLimits(request_limit=12, tool_calls_limit=16)
-READER_LIMITS = UsageLimits(request_limit=8, tool_calls_limit=8)
+# A long episode takes two or three transcript pages plus a few exact-text checks.
+READER_LIMITS = UsageLimits(request_limit=14, tool_calls_limit=20)
 WRITER_LIMITS = UsageLimits(request_limit=16, tool_calls_limit=10)
 GRADER_LIMITS = UsageLimits(request_limit=2)
 
@@ -127,10 +128,12 @@ class ResearchWorkflow(PydanticAIWorkflow):
                 except Exception as exc:  # one failed reader doesn't sink the run
                     outcome = ReaderOutcome(episode_id=episode_id, title=titles[episode_id], status="failed",
                                             error=str(exc)[:300])
+                    workflow.logger.warning("reader failed for episode %s: %s", episode_id, outcome.error)
                 await self._emit(run_id, f"reader:{episode_id}:done", "reader", {
                     "episode_id": episode_id, "status": outcome.status,
                     "discussed": bool(outcome.findings and outcome.findings.discussed),
-                    "findings": len(outcome.findings.findings) if outcome.findings else 0})
+                    "findings": len(outcome.findings.findings) if outcome.findings else 0,
+                    "error": outcome.error})
                 return outcome
 
         fresh = await asyncio.gather(*(read(e) for e in episode_ids if e not in already))
@@ -144,9 +147,13 @@ class ResearchWorkflow(PydanticAIWorkflow):
         # 3. Write, then check and revise
         await self._emit(run_id, "writing", "writing", {"episodes": len(usable)})
         digest = findings_digest(usable)
+        # The writer must know what is missing, or it reads silence as "nobody said this".
+        unread = [f"- [e{o.episode_id}] {o.title}" for o in outcomes if o.status == "failed"]
+        missing = ("\n\nEpisodes that could NOT be read (list them in the caveats, and never conclude "
+                   "anything about what they or their guests say):\n" + "\n".join(unread)) if unread else ""
         written = await _AGENTS["writer"].run(
             f"Question: {request.question}\nApproach: {plan.approach}\n"
-            f"Analysis needed: {plan.needs_analysis}\n\nFindings (JSON):\n{digest}",
+            f"Analysis needed: {plan.needs_analysis}\n\nFindings (JSON):\n{digest}{missing}",
             deps=deps, usage_limits=WRITER_LIMITS)
         self._count(_AGENTS["writer"], written)
         report: ResearchReport = written.output
@@ -155,7 +162,7 @@ class ResearchWorkflow(PydanticAIWorkflow):
         while True:
             problems = await workflow.execute_activity(acts.verify_report, report, **SLOW)
             graded = await _AGENTS["grader"].run(
-                f"Question: {request.question}\n\nFindings (JSON):\n{digest}\n\n"
+                f"Question: {request.question}\n\nFindings (JSON):\n{digest}{missing}\n\n"
                 f"Report:\n{report.summary}\n\n{report.body_markdown}", usage_limits=GRADER_LIMITS)
             self._count(_AGENTS["grader"], graded)
             grade = graded.output
