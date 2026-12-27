@@ -1,8 +1,10 @@
 import type { UIMessage } from "ai";
 import { getToolOrDynamicToolName, isToolUIPart } from "ai";
+import { Check, ChevronRight, Loader2, X } from "lucide-react";
+import { useEpisodeTitles } from "./Markdown";
 
 type Part = UIMessage["parts"][number];
-type ToolPart = Extract<Part, { toolCallId: string }>;
+export type ToolPart = Extract<Part, { toolCallId: string }>;
 
 const LABELS: Record<string, string> = {
   search_library: "Searched the library",
@@ -22,11 +24,11 @@ const LABELS: Record<string, string> = {
 
 const NEEDS_APPROVAL = new Set(["save_to_notion", "email_summary"]);
 
-function brief(input: unknown): string {
+function brief(input: unknown, titles: Map<number, string> | null): string {
   if (!input || typeof input !== "object") return "";
   const value = input as Record<string, unknown>;
   const shown = value.query ?? value.pattern ?? value.title ?? value.subject
-    ?? (value.episode_id !== undefined ? `episode ${value.episode_id}` : undefined);
+    ?? (value.episode_id !== undefined ? titles?.get(Number(value.episode_id)) ?? `episode ${value.episode_id}` : undefined);
   return shown === undefined ? "" : String(shown);
 }
 
@@ -34,18 +36,36 @@ export function isTool(part: Part): part is ToolPart {
   return isToolUIPart(part);
 }
 
-export function ToolRow({ part }: { part: ToolPart }) {
+const isRunning = (part: ToolPart) => part.state === "input-streaming" || part.state === "input-available";
+
+function ToolRow({ part }: { part: ToolPart }) {
+  const titles = useEpisodeTitles();
   const name = getToolOrDynamicToolName(part);
   const failed = part.state === "output-error" || part.state === "output-denied";
-  const running = part.state === "input-streaming" || part.state === "input-available";
   return (
-    <div className={`tool ${failed ? "tool-failed" : ""}`}>
-      <span className={`dot ${running ? "dot-busy" : failed ? "dot-bad" : "dot-ok"}`} aria-hidden />
-      <span className="tool-name">{LABELS[name] ?? name}</span>
-      <span className="tool-arg">{brief(part.input)}</span>
-      {part.state === "output-denied" && <span className="tool-note">declined</span>}
-      {part.state === "output-error" && <span className="tool-note">{String(part.errorText ?? "failed")}</span>}
-    </div>
+    <li className="flex items-center gap-2.5 text-[13px] py-1 min-w-0">
+      {isRunning(part) ? <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin text-amber-400" />
+        : failed ? <X className="w-3.5 h-3.5 shrink-0 text-red-400" />
+        : <Check className="w-3.5 h-3.5 shrink-0 text-amber-400/70" />}
+      <span className="shrink-0 text-ink-300">{LABELS[name] ?? name}</span>
+      <span className="truncate text-ink-500">{brief(part.input, titles)}</span>
+      {part.state === "output-denied" && <span className="shrink-0 text-red-300">declined</span>}
+      {part.state === "output-error" && <span className="truncate text-red-300">{String(part.errorText ?? "failed")}</span>}
+    </li>
+  );
+}
+
+/** The agent's steps: listed while it works, folded into one line once it moves on. */
+export function ToolSteps({ parts, live }: { parts: ToolPart[]; live: boolean }) {
+  if (live) return <ul className="my-2">{parts.map((p) => <ToolRow key={p.toolCallId} part={p} />)}</ul>;
+  return (
+    <details className="group/steps my-2">
+      <summary className="inline-flex items-center gap-1.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-[13px] text-ink-500 hover:text-ink-300 transition-colors">
+        <ChevronRight className="w-3.5 h-3.5 transition-transform group-open/steps:rotate-90" />
+        {parts.length === 1 ? LABELS[getToolOrDynamicToolName(parts[0])] ?? "1 step" : `Took ${parts.length} steps`}
+      </summary>
+      <ul className="mt-1 ml-1.5 pl-3.5 border-l border-white/[0.07]">{parts.map((p) => <ToolRow key={p.toolCallId} part={p} />)}</ul>
+    </details>
   );
 }
 
@@ -57,16 +77,13 @@ export function ApprovalCard({ part, onRespond }: {
   const input = (part.input ?? {}) as Record<string, string>;
   const approvalId = part.approval?.id ?? part.toolCallId;
   return (
-    <div className="approval" role="group" aria-label={`Approve ${LABELS[name] ?? name}`}>
-      <div className="approval-head">
-        <strong>{LABELS[name] ?? name}</strong>
-        <span className="approval-sub">needs your approval</span>
-      </div>
-      <div className="approval-title">{input.title ?? input.subject}</div>
-      <pre className="approval-body">{input.markdown}</pre>
-      <div className="approval-actions">
-        <button type="button" className="btn btn-primary" onClick={() => onRespond(approvalId, true)}>Approve</button>
-        <button type="button" className="btn" onClick={() => onRespond(approvalId, false)}>Decline</button>
+    <div role="group" aria-label={`Approve: ${LABELS[name] ?? name}`} className="my-3 p-5 rounded-2xl glass border-amber-400/25">
+      <p className="text-[11px] uppercase tracking-[0.14em] text-amber-400/80">{LABELS[name] ?? name} · needs your approval</p>
+      <p className="mt-1.5 font-medium text-white">{input.title ?? input.subject}</p>
+      <pre className="mt-3 max-h-48 overflow-y-auto whitespace-pre-wrap font-sans text-sm leading-relaxed text-ink-300 rounded-xl bg-ink-950/60 border border-white/[0.06] p-4">{input.markdown}</pre>
+      <div className="flex gap-2 mt-4">
+        <button type="button" className="px-4 py-2 text-sm rounded-xl btn-accent" onClick={() => onRespond(approvalId, true)}>Approve</button>
+        <button type="button" className="px-4 py-2 text-sm rounded-xl btn-ghost" onClick={() => onRespond(approvalId, false)}>Decline</button>
       </div>
     </div>
   );
